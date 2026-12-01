@@ -50,7 +50,7 @@ jobs:
           cargo run -- score --min-score 100 CONTRIBUTING.md
           cargo run -- score --min-score 100 SECURITY.md
           cargo run -- score --min-score 100 AGENTS.md
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: "22"
       - name: Skills discovery

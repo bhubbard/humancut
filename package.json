@@ -6,6 +6,6 @@
   "repository": "github:bhubbard/humancut",
   "keywords": ["pi-package"],
   "pi": {
-    "skills": ["./", "./skills"]
+    "skills": ["./skills"]
   }
 }

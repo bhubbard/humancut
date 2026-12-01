@@ -624,4 +624,62 @@ mod tests {
         .unwrap();
         assert!(!two_findings.iter().any(|f| f.pattern_id == "RY-02"));
     }
+
+    #[test]
+    fn catches_st11_in10_so06_to_so09_curly_quotes_placeholders_and_ignore_patterns() {
+        let catalog = load_embedded_catalog().unwrap();
+        let social_md = "\
+Not a prompt. Not a wrapper. A tool.\n\
+Everything you need to know about shipping.\n\
+How we cut latency. A thread 🧵\n\
+P.S. Repost this to help a founder.\n\
+Thanks for sharing, this is gold.\n\
+Everyone says email is dead. They're wrong.\n\
+“Quoted” and “repeated” text for [Company Name].\n";
+
+        let findings = lint_prose(
+            "post.md",
+            social_md,
+            &catalog,
+            Profile::Social,
+            &LintOptions::default(),
+        )
+        .unwrap();
+
+        for expected in [
+            "ST-11", "IN-10", "SO-06", "SO-07", "SO-08", "SO-09", "FM-05", "CH-03",
+        ] {
+            assert!(
+                findings.iter().any(|f| f.pattern_id == expected),
+                "expected {expected} in {findings:?}"
+            );
+        }
+
+        // Verify <4 curly quotes does not trigger FM-05
+        let two_quotes = lint_prose(
+            "ok.md",
+            "Only “two” quotes here.\n",
+            &catalog,
+            Profile::Prose,
+            &LintOptions::default(),
+        )
+        .unwrap();
+        assert!(!two_quotes.iter().any(|f| f.pattern_id == "FM-05"));
+
+        // Verify ignore_patterns in lint_content suppresses ST-11 and IN-10
+        let filtered = crate::lint::lint_content(
+            "post.md",
+            social_md,
+            &catalog,
+            &LintOptions {
+                profile: Profile::Social,
+                ignore_patterns: vec!["st-11".into(), "IN-10".into()],
+                ..LintOptions::default()
+            },
+        )
+        .unwrap();
+        assert!(!filtered.iter().any(|f| f.pattern_id == "ST-11"));
+        assert!(!filtered.iter().any(|f| f.pattern_id == "IN-10"));
+        assert!(filtered.iter().any(|f| f.pattern_id == "SO-08"));
+    }
 }

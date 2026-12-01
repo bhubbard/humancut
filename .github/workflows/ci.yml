@@ -38,3 +38,34 @@ jobs:
             examples/clean-prose.md
           cargo run -- lint --profile social examples/clean-social.md
           cargo run -- lint --profile regulated examples/regulated-clean.html
+      - name: Check clean fixture scores
+        run: |
+          cargo run -- score --min-score 100 examples/fixed-dashboard.html
+          cargo run -- score --min-score 100 examples/clean-prose.md
+          cargo run -- score --min-score 100 --profile social examples/clean-social.md
+          cargo run -- score --min-score 100 --profile regulated examples/regulated-clean.html
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Skills discovery
+        id: skills-discovery
+        run: |
+          output="$(npx --yes skills add . --list)"
+          echo "$output"
+          for skill in humancut humancut-audit humancut-page; do
+            if ! grep -Eq "(^|[^[:alnum:]_-])${skill}([^[:alnum:]_-]|$)" <<< "$output"; then
+              echo "Missing expected skill: $skill" >&2
+              exit 1
+            fi
+          done
+
+  coverage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: llvm-tools-preview
+      - uses: taiki-e/install-action@cargo-llvm-cov
+      - name: Run coverage
+        run: cargo llvm-cov --summary-only

@@ -73,3 +73,35 @@ pub fn show_pattern(id: &str) -> Result<String> {
     }
     Ok(out)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn list_patterns_filters_by_category_strength_and_scope() {
+        let by_cat = list_patterns(Some("ST"), None, None).unwrap();
+        assert!(by_cat.contains("ST-01"));
+        assert!(!by_cat.contains("CH-01"));
+
+        let by_strength = list_patterns(Some("ST"), Some(Strength::Strong), None).unwrap();
+        assert!(by_strength.contains("ST-01"));
+        assert!(by_strength.contains("[strong]"));
+        assert!(!by_strength.contains("[weak  ]"));
+
+        let by_scope = list_patterns(None, None, Some(Scope::Social)).unwrap();
+        assert!(by_scope.contains("SO-01"));
+        assert!(!by_scope.contains("UI-01"));
+    }
+
+    #[test]
+    fn show_pattern_returns_existing_and_not_found_for_missing() {
+        let ok = show_pattern("ST-01").unwrap();
+        assert!(ok.contains("ST-01 — Not X, but Y"));
+        assert!(ok.contains("Bad:"));
+        assert!(ok.contains("Better:"));
+
+        let err = show_pattern("ZZ-99").unwrap_err();
+        assert!(matches!(err, HumancutError::NotFound(_)));
+    }
+}

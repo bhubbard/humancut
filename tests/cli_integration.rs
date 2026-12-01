@@ -1,10 +1,26 @@
-use std::path::Path;
-use std::process::Command;
+use std::fs;
+use std::io::Write;
+use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
+use std::sync::atomic::{AtomicU64, Ordering};
 
 use humancut::build::load_embedded_catalog;
 use humancut::lint::{format_findings, lint_content, LintOptions, OutputFormat, Profile};
 use humancut::patterns_cmd::{list_patterns, show_pattern};
 use humancut::validate::run_validate;
+
+static TEST_COUNTER: AtomicU64 = AtomicU64::new(0);
+
+fn make_temp_dir(label: &str) -> PathBuf {
+    let id = TEST_COUNTER.fetch_add(1, Ordering::Relaxed);
+    let dir = std::env::temp_dir().join(format!(
+        "humancut_cli_{label}_{}_{}",
+        std::process::id(),
+        id
+    ));
+    fs::create_dir_all(&dir).expect("create temp dir");
+    dir
+}
 
 #[test]
 fn validate_sync_passes() {
@@ -229,4 +245,226 @@ fn score_single_and_before_after_comparison() {
         .output()
         .expect("run min-score pass");
     assert_eq!(gate_pass.status.code(), Some(0));
+}
+
+#[test]
+fn lint_and_score_piped_stdin() {
+    let bin = env!("CARGO_BIN_EXE_humancut");
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+
+    let mut lint_child = Command::new(bin)
+        .args(["lint", "-"])
+        .current_dir(root)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .expect("spawn lint -");
+    lint_child
+        .stdin
+        .take()
+        .unwrap()
+        .write_all(b"It's not just a tool; it's a revolution.\n")
+        .unwrap();
+    let lint_out = lint_child.wait_with_output().unwrap();
+    assert_eq!(lint_out.status.code(), Some(1));
+    let stdout = String::from_utf8_lossy(&lint_out.stdout);
+    assert!(stdout.contains("ST-01"), "{stdout}");
+
+    let mut score_child = Command::new(bin)
+        .args(["score", "-", "--format", "json"])
+        .current_dir(root)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .expect("spawn score -");
+    score_child
+        .stdin
+        .take()
+        .unwrap()
+        .write_all(b"Two engineers shipped the cache patch in three days.\n")
+        .unwrap();
+    let score_out = score_child.wait_with_output().unwrap();
+    assert_eq!(score_out.status.code(), Some(0));
+    let parsed: serde_json::Value =
+        serde_json::from_slice(&score_out.stdout).expect("valid stdin score JSON");
+    assert_eq!(parsed["file"], "-");
+    assert_eq!(parsed["score"], 100);
+}
+
+#[test]
+fn lint_recursive_directory_and_fix_and_config_and_missing_file() {
+    let bin = env!("CARGO_BIN_EXE_humancut");
+    let dir = make_temp_dir("all");
+
+    // 1. Recursive directory walk
+    fs::create_dir_all(dir.join("nested")).unwrap();
+    fs::create_dir_all(dir.join("node_modules")).unwrap();
+    fs::write(dir.join("clean.md"), "Plain prose.\n").unwrap();
+    fs::write(
+        dir.join("nested/bad.md"),
+        "It's not just a script; it's a platform.\n",
+    )
+    .unwrap();
+    fs::write(
+        dir.join("node_modules/ignored.md"),
+        "Great question! Let's delve.\n",
+    )
+    .unwrap();
+
+    let dir_out = Command::new(bin)
+        .args(["lint", dir.to_str().unwrap()])
+        .output()
+        .expect("lint dir");
+    assert_eq!(dir_out.status.code(), Some(1));
+    let dir_stdout = String::from_utf8_lossy(&dir_out.stdout);
+    assert!(dir_stdout.contains("ST-01"), "{dir_stdout}");
+    assert!(!dir_stdout.contains("ignored.md"), "{dir_stdout}");
+
+    // 2. --fix on temp file with U+202F, utm_source=chatgpt.com, and curly quotes
+    let fix_file = dir.join("fixme.md");
+    fs::write(
+        &fix_file,
+        "Revenue\u{202F}grew “fast” and “clean” at https://example.com?utm_source=chatgpt.com&ref=1.\n",
+    )
+    .unwrap();
+    let fix_out = Command::new(bin)
+        .args(["lint", "--fix", fix_file.to_str().unwrap()])
+        .output()
+        .expect("lint --fix");
+    assert_eq!(
+        fix_out.status.code(),
+        Some(0),
+        "after --fix, lint should pass; stdout:\n{}\nstderr:\n{}",
+        String::from_utf8_lossy(&fix_out.stdout),
+        String::from_utf8_lossy(&fix_out.stderr)
+    );
+    let fixed_contents = fs::read_to_string(&fix_file).unwrap();
+    assert_eq!(
+        fixed_contents,
+        "Revenue grew \"fast\" and \"clean\" at https://example.com?ref=1.\n"
+    );
+
+    // 3. --config suppressing ST-01 and auto-applying regulated profile
+    let cfg_path = dir.join(".humancut.toml");
+    fs::write(
+        &cfg_path,
+        "ignore_patterns = [\"ST-01\"]\nregulated_paths = [\"legal/\"]\n",
+    )
+    .unwrap();
+    fs::create_dir_all(dir.join("legal")).unwrap();
+    let legal_file = dir.join("legal/notice.html");
+    fs::write(
+        &legal_file,
+        "<div class=\"meta\">Legal Notice</div><p>It's not just a rule; it's a law.</p>\n",
+    )
+    .unwrap();
+    let cfg_out = Command::new(bin)
+        .args([
+            "lint",
+            "--config",
+            cfg_path.to_str().unwrap(),
+            legal_file.to_str().unwrap(),
+        ])
+        .output()
+        .expect("lint --config");
+    assert_eq!(cfg_out.status.code(), Some(1));
+    let cfg_stdout = String::from_utf8_lossy(&cfg_out.stdout);
+    assert!(!cfg_stdout.contains("ST-01"), "{cfg_stdout}");
+    assert!(cfg_stdout.contains("UI-15"), "{cfg_stdout}");
+
+    // 4. Missing file returns exit code 2
+    let missing_out = Command::new(bin)
+        .args(["lint", dir.join("does_not_exist.md").to_str().unwrap()])
+        .output()
+        .expect("lint missing");
+    assert_eq!(missing_out.status.code(), Some(2));
+
+    let _ = fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn cli_build_validate_patterns_and_output_formats() {
+    let bin = env!("CARGO_BIN_EXE_humancut");
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+
+    // humancut validate --check-sync
+    let val_out = Command::new(bin)
+        .args(["validate", "--check-sync"])
+        .current_dir(root)
+        .output()
+        .expect("run validate --check-sync");
+    assert_eq!(val_out.status.code(), Some(0));
+
+    // humancut patterns list & show
+    let pat_list = Command::new(bin)
+        .args([
+            "patterns",
+            "list",
+            "--category",
+            "ST",
+            "--strength",
+            "strong",
+            "--scope",
+            "prose",
+        ])
+        .output()
+        .expect("run patterns list");
+    assert_eq!(pat_list.status.code(), Some(0));
+    assert!(String::from_utf8_lossy(&pat_list.stdout).contains("ST-01"));
+
+    let pat_show = Command::new(bin)
+        .args(["patterns", "show", "ST-01"])
+        .output()
+        .expect("run patterns show");
+    assert_eq!(pat_show.status.code(), Some(0));
+    assert!(String::from_utf8_lossy(&pat_show.stdout).contains("Not X, but Y"));
+
+    let pat_missing = Command::new(bin)
+        .args(["patterns", "show", "ZZ-99"])
+        .output()
+        .expect("run patterns show missing");
+    assert_eq!(pat_missing.status.code(), Some(2));
+
+    // humancut lint --format json & sarif
+    let lint_json = Command::new(bin)
+        .args(["lint", "--format", "json", "examples/sloppy-prose.md"])
+        .current_dir(root)
+        .output()
+        .expect("run lint --format json");
+    assert_eq!(lint_json.status.code(), Some(1));
+    assert!(serde_json::from_slice::<serde_json::Value>(&lint_json.stdout).is_ok());
+
+    let lint_sarif = Command::new(bin)
+        .args(["lint", "--format", "sarif", "examples/sloppy-prose.md"])
+        .current_dir(root)
+        .output()
+        .expect("run lint --format sarif");
+    assert_eq!(lint_sarif.status.code(), Some(1));
+    let sarif: serde_json::Value = serde_json::from_slice(&lint_sarif.stdout).unwrap();
+    assert_eq!(sarif["version"], "2.1.0");
+
+    // humancut build --root <temp>
+    let build_dir = make_temp_dir("cli_build");
+    for sub in ["data", "templates"] {
+        let src = root.join(sub);
+        let dst = build_dir.join(sub);
+        fs::create_dir_all(&dst).unwrap();
+        for entry in fs::read_dir(src).unwrap() {
+            let entry = entry.unwrap();
+            if entry.file_type().unwrap().is_file() {
+                fs::copy(entry.path(), dst.join(entry.file_name())).unwrap();
+            }
+        }
+    }
+    let build_out = Command::new(bin)
+        .args(["build", "--root", build_dir.to_str().unwrap()])
+        .output()
+        .expect("run build --root");
+    assert_eq!(build_out.status.code(), Some(0));
+    assert!(build_dir.join("README.md").is_file());
+    assert!(build_dir.join("skills/humancut/SKILL.md").is_file());
+
+    let _ = fs::remove_dir_all(&build_dir);
 }

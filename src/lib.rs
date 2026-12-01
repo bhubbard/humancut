@@ -1,5 +1,8 @@
 pub mod build;
+pub mod config;
 pub mod error;
+pub mod fix;
+pub mod fs_walk;
 pub mod lint;
 pub mod patterns_cmd;
 pub mod schema;

@@ -6,7 +6,7 @@ description: |
   forced triads, dashes everywhere, inflated claims, sales language, stock AI words, bold labels, or chatbot residue.
 license: MIT
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Humancut: remove AI writing patterns

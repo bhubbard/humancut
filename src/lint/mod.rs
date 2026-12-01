@@ -10,6 +10,7 @@ use serde::Serialize;
 
 use crate::build::load_embedded_catalog;
 use crate::error::{HumancutError, Result};
+use crate::fs_walk::expand_input_paths;
 use crate::schema::{PatternCatalog, Scope, Strength};
 
 /// Active lint profile.
@@ -35,6 +36,31 @@ impl Profile {
         } else {
             Self::Prose
         }
+    }
+
+    /// Resolves `Auto` using configured path substrings before falling back to extension.
+    pub fn resolve_with_paths(
+        self,
+        path: &str,
+        regulated_paths: &[String],
+        social_paths: &[String],
+    ) -> Self {
+        if self != Self::Auto {
+            return self;
+        }
+        if regulated_paths
+            .iter()
+            .any(|sub| !sub.is_empty() && path.contains(sub.as_str()))
+        {
+            return Self::Regulated;
+        }
+        if social_paths
+            .iter()
+            .any(|sub| !sub.is_empty() && path.contains(sub.as_str()))
+        {
+            return Self::Social;
+        }
+        self.resolve(path)
     }
 
     /// Scopes active for this profile.
@@ -65,6 +91,9 @@ pub struct LintOptions {
     pub allow_dashes: bool,
     pub max_em_dashes: usize,
     pub fail_on: Strength,
+    pub ignore_patterns: Vec<String>,
+    pub regulated_paths: Vec<String>,
+    pub social_paths: Vec<String>,
 }
 
 impl Default for LintOptions {
@@ -75,6 +104,9 @@ impl Default for LintOptions {
             allow_dashes: false,
             max_em_dashes: 2,
             fail_on: Strength::Weak,
+            ignore_patterns: Vec::new(),
+            regulated_paths: Vec::new(),
+            social_paths: Vec::new(),
         }
     }
 }
@@ -92,11 +124,12 @@ pub struct Finding {
     pub fix: Option<String>,
 }
 
-/// Runs `humancut lint` on one or more file paths (or `-` for stdin).
+/// Runs `humancut lint` on one or more file/directory paths (or `-` for stdin).
 pub fn lint_paths(paths: &[String], opts: &LintOptions) -> Result<Vec<Finding>> {
+    let expanded = expand_input_paths(paths)?;
     let catalog = load_embedded_catalog()?;
     let mut all = Vec::new();
-    for path in paths {
+    for path in &expanded {
         let content = if path == "-" {
             let mut buf = String::new();
             io::stdin()
@@ -124,7 +157,9 @@ pub fn lint_content(
     catalog: &PatternCatalog,
     opts: &LintOptions,
 ) -> Result<Vec<Finding>> {
-    let resolved = opts.profile.resolve(file);
+    let resolved = opts
+        .profile
+        .resolve_with_paths(file, &opts.regulated_paths, &opts.social_paths);
     let mut findings = match resolved {
         Profile::Artifact | Profile::Regulated => {
             let mut out = html::lint_html(file, content, catalog, opts)?;
@@ -138,7 +173,13 @@ pub fn lint_content(
         }
     };
 
-    findings.retain(|f| f.strength >= opts.fail_on);
+    findings.retain(|f| {
+        f.strength >= opts.fail_on
+            && !opts
+                .ignore_patterns
+                .iter()
+                .any(|ign| ign.eq_ignore_ascii_case(&f.pattern_id))
+    });
     findings.sort_by(|a, b| {
         a.file
             .cmp(&b.file)
@@ -220,5 +261,87 @@ pub fn format_findings(findings: &[Finding], format: OutputFormat) -> Result<Str
                 source,
             })
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn format_findings_supports_text_json_and_sarif() {
+        let findings = vec![
+            Finding {
+                file: "a.md".into(),
+                line: 3,
+                pattern_id: "ST-01".into(),
+                pattern_name: "Not X, but Y".into(),
+                strength: Strength::Strong,
+                message: "matched".into(),
+                fix: Some("State directly.".into()),
+            },
+            Finding {
+                file: "a.md".into(),
+                line: 5,
+                pattern_id: "RY-03".into(),
+                pattern_name: "Em-dash flood".into(),
+                strength: Strength::Weak,
+                message: "too many dashes".into(),
+                fix: None,
+            },
+        ];
+
+        let text = format_findings(&findings, OutputFormat::Text).unwrap();
+        assert!(
+            text.contains("a.md:3 [ST-01 Not X, but Y] (strong) matched | fix: State directly.")
+        );
+        assert!(text.contains("a.md:5 [RY-03 Em-dash flood] (weak) too many dashes"));
+
+        let json = format_findings(&findings, OutputFormat::Json).unwrap();
+        let parsed_json: serde_json::Value = serde_json::from_str(&json).unwrap();
+        assert_eq!(parsed_json.as_array().unwrap().len(), 2);
+
+        let sarif = format_findings(&findings, OutputFormat::Sarif).unwrap();
+        let parsed_sarif: serde_json::Value = serde_json::from_str(&sarif).unwrap();
+        assert_eq!(parsed_sarif["version"], "2.1.0");
+        let results = parsed_sarif["runs"][0]["results"].as_array().unwrap();
+        assert_eq!(results[0]["level"], "error");
+        assert_eq!(results[1]["level"], "note");
+    }
+
+    #[test]
+    fn fail_on_strong_filters_out_weak_and_medium() {
+        let catalog = load_embedded_catalog().unwrap();
+        // ST-01 is strong; ST-11 is medium; RY-03 is weak.
+        let md = "It's not just a tool; it's a revolution.\n\n\
+            Not a prompt. Not a wrapper. A tool.\n\n\
+            The policy — announced Monday — affects three teams — and starts Friday.\n";
+        let opts = LintOptions {
+            profile: Profile::Prose,
+            fail_on: Strength::Strong,
+            ..LintOptions::default()
+        };
+        let findings = lint_content("mix.md", md, &catalog, &opts).unwrap();
+        assert!(findings.iter().any(|f| f.pattern_id == "ST-01"));
+        assert!(!findings.iter().any(|f| f.pattern_id == "ST-11"));
+        assert!(!findings.iter().any(|f| f.pattern_id == "RY-03"));
+    }
+
+    #[test]
+    fn profile_resolve_with_paths_handles_regulated_and_social() {
+        let reg = vec!["legal/".to_string()];
+        let soc = vec!["social/".to_string()];
+        assert_eq!(
+            Profile::Auto.resolve_with_paths("legal/notice.html", &reg, &soc),
+            Profile::Regulated
+        );
+        assert_eq!(
+            Profile::Auto.resolve_with_paths("social/post.md", &reg, &soc),
+            Profile::Social
+        );
+        assert_eq!(
+            Profile::Auto.resolve_with_paths("docs/page.html", &reg, &soc),
+            Profile::Artifact
+        );
     }
 }

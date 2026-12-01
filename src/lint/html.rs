@@ -350,4 +350,31 @@ mod tests {
             "{findings:?}"
         );
     }
+
+    #[test]
+    fn catches_ui08_ui09_ui10_and_exempts_waffle() {
+        let html = "\
+<div class=\"meta\">Q3 Status</div>
+<ul><li>1</li><li>2</li><li>3</li><li>4</li><li>5</li><li>6</li></ul>
+<table><tr><td>A</td></tr></table>
+<table><tr><td>B</td></tr></table>
+<style>
+.bad-grid { grid-template-columns: repeat(8, 1fr); }
+.waffle { grid-template-columns: repeat(10, 1fr); }
+</style>";
+        let catalog = load_embedded_catalog().unwrap();
+        let findings = lint_html("grid.html", html, &catalog, &LintOptions::default()).unwrap();
+
+        assert!(findings.iter().any(|f| f.pattern_id == "UI-08"));
+        assert!(findings.iter().any(|f| f.pattern_id == "UI-09"));
+        let ui10: Vec<_> = findings
+            .iter()
+            .filter(|f| f.pattern_id == "UI-10")
+            .collect();
+        assert_eq!(
+            ui10.len(),
+            1,
+            "expected only .bad-grid to trigger UI-10, not .waffle: {ui10:?}"
+        );
+    }
 }

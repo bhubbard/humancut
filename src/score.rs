@@ -104,7 +104,9 @@ pub fn score_content(
     catalog: &PatternCatalog,
     opts: &LintOptions,
 ) -> Result<ScoreReport> {
-    let resolved = opts.profile.resolve(file);
+    let resolved = opts
+        .profile
+        .resolve_with_paths(file, &opts.regulated_paths, &opts.social_paths);
     let findings = lint_content(file, content, catalog, opts)?;
 
     let word_count = match resolved {
@@ -599,5 +601,60 @@ Fifth, it's not just fast; it's simple.
             .iter()
             .any(|p| p.pattern_id == "ST-01"));
         assert!(cmp.new_patterns.iter().any(|p| p.pattern_id == "CH-01"));
+    }
+
+    #[test]
+    fn format_score_and_comparison_cover_all_formats_and_remaining_patterns() {
+        let catalog = load_embedded_catalog().unwrap();
+        let before = score_content(
+            "before.md",
+            "It's not just a tool; it's a revolution.\nThe policy — announced Monday — affects teams — and starts Friday.\n",
+            &catalog,
+            &LintOptions::default(),
+        )
+        .unwrap();
+        let after = score_content(
+            "after.md",
+            "Great question! The policy — announced Monday — affects teams — and starts Friday.\n",
+            &catalog,
+            &LintOptions::default(),
+        )
+        .unwrap();
+
+        // Single-report formatting: Text, Json, Markdown
+        let text = format_score(&before, ScoreOutputFormat::Text).unwrap();
+        assert!(text.contains("Score:"));
+        assert!(text.contains("Areas:"));
+        assert!(text.contains("Recommended changes:"));
+
+        let json = format_score(&before, ScoreOutputFormat::Json).unwrap();
+        let parsed: serde_json::Value = serde_json::from_str(&json).unwrap();
+        assert_eq!(parsed["file"], "before.md");
+
+        let md = format_score(&before, ScoreOutputFormat::Markdown).unwrap();
+        assert!(md.contains("### Humancut Score:"));
+        assert!(md.contains("| Line | ID | Strength |"));
+
+        // Comparison with resolved (ST-01), remaining (RY-03), and regression (CH-01)
+        let cmp = compare_reports(before, after);
+        assert!(cmp
+            .remaining_patterns
+            .iter()
+            .any(|p| p.pattern_id == "RY-03"));
+        assert!(cmp.new_patterns.iter().any(|p| p.pattern_id == "CH-01"));
+
+        let cmp_text = format_comparison(&cmp, ScoreOutputFormat::Text).unwrap();
+        assert!(cmp_text.contains("Resolved patterns:"));
+        assert!(cmp_text.contains("New / increased patterns:"));
+        assert!(cmp_text.contains("Remaining recommended changes:"));
+
+        let cmp_json = format_comparison(&cmp, ScoreOutputFormat::Json).unwrap();
+        let cmp_parsed: serde_json::Value = serde_json::from_str(&cmp_json).unwrap();
+        assert!(cmp_parsed["remaining_patterns"].is_array());
+
+        let cmp_md = format_comparison(&cmp, ScoreOutputFormat::Markdown).unwrap();
+        assert!(cmp_md.contains("**Resolved:**"));
+        assert!(cmp_md.contains("**New / regressions:**"));
+        assert!(cmp_md.contains("**Remaining:**"));
     }
 }

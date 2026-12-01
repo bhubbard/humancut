@@ -145,7 +145,7 @@ pub fn render_all(root: &Path) -> Result<Vec<GeneratedFile>> {
 
     Ok(vec![
         GeneratedFile {
-            rel_path: PathBuf::from("SKILL.md"),
+            rel_path: PathBuf::from("skills/humancut/SKILL.md"),
             content: ensure_trailing_newline(skill_md),
         },
         GeneratedFile {
@@ -275,4 +275,55 @@ fn render_reference_catalog(catalog: &PatternCatalog) -> String {
         }
     }
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::sync::atomic::{AtomicU64, Ordering};
+
+    static COUNTER: AtomicU64 = AtomicU64::new(0);
+
+    fn copy_dir_files(src: &Path, dst: &Path) {
+        fs::create_dir_all(dst).expect("mkdir dst");
+        for entry in fs::read_dir(src).expect("read_dir src") {
+            let entry = entry.expect("dir entry");
+            let ty = entry.file_type().expect("file_type");
+            let dest_path = dst.join(entry.file_name());
+            if ty.is_dir() {
+                copy_dir_files(&entry.path(), &dest_path);
+            } else if ty.is_file() {
+                fs::copy(entry.path(), dest_path).expect("copy file");
+            }
+        }
+    }
+
+    #[test]
+    fn run_build_emits_all_five_files_cleanly() {
+        let manifest_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let id = COUNTER.fetch_add(1, Ordering::Relaxed);
+        let temp_root =
+            std::env::temp_dir().join(format!("humancut_build_{}_{}", std::process::id(), id));
+        copy_dir_files(&manifest_dir.join("data"), &temp_root.join("data"));
+        copy_dir_files(
+            &manifest_dir.join("templates"),
+            &temp_root.join("templates"),
+        );
+
+        let written = run_build(&temp_root).expect("run_build succeeds");
+        assert_eq!(written.len(), 5);
+        for rel in [
+            "skills/humancut/SKILL.md",
+            "skills/humancut-audit/SKILL.md",
+            "skills/humancut-page/SKILL.md",
+            "references/patterns.md",
+            "README.md",
+        ] {
+            let p = temp_root.join(rel);
+            assert!(p.is_file(), "expected {} to be written", p.display());
+            assert!(!fs::read_to_string(&p).unwrap().is_empty());
+        }
+
+        let _ = fs::remove_dir_all(&temp_root);
+    }
 }

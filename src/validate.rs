@@ -49,8 +49,11 @@ pub fn run_validate(root: &Path, check_sync: bool) -> Result<ValidationSummary> 
     }
 
     // 3. Check skills word budgets, YAML frontmatter, and metadata.version
+    if root.join("SKILL.md").exists() {
+        errors.push("stale root SKILL.md exists; remove it so `npx skills add` discovers all skills under skills/".into());
+    }
     let skill_specs = [
-        ("SKILL.md", 3500usize),
+        ("skills/humancut/SKILL.md", 3500usize),
         ("skills/humancut-audit/SKILL.md", 2500usize),
         ("skills/humancut-page/SKILL.md", 3500usize),
     ];
@@ -108,8 +111,14 @@ pub fn run_validate(root: &Path, check_sync: bool) -> Result<ValidationSummary> 
         &root_desc_first_sentence,
         &mut errors,
         |val, errs| {
-            if val.get("skills").and_then(|v| v.as_array()).is_none() {
-                errs.push(".claude-plugin/plugin.json must define 'skills' array".into());
+            let has_skills = val
+                .get("skills")
+                .and_then(|v| v.as_array())
+                .is_some_and(|arr| arr.len() == 1 && arr[0].as_str() == Some("./skills"));
+            if !has_skills {
+                errs.push(
+                    ".claude-plugin/plugin.json must define \"skills\": [\"./skills\"]".into(),
+                );
             }
         },
     );
@@ -156,12 +165,12 @@ pub fn run_validate(root: &Path, check_sync: bool) -> Result<ValidationSummary> 
                 "package.json must NOT contain a 'version' field (pi installs from git)".into(),
             );
         }
-        if pkg
+        let has_pi_skills = pkg
             .pointer("/pi/skills")
             .and_then(|v| v.as_array())
-            .is_none()
-        {
-            errors.push("package.json must define 'pi.skills'".into());
+            .is_some_and(|arr| arr.len() == 1 && arr[0].as_str() == Some("./skills"));
+        if !has_pi_skills {
+            errors.push("package.json must define \"pi.skills\": [\"./skills\"]".into());
         }
     }
 
@@ -210,14 +219,14 @@ pub fn run_validate(root: &Path, check_sync: bool) -> Result<ValidationSummary> 
                 }
             }
         }
-        let root_skill = read_str(root, "SKILL.md", &mut errors);
+        let root_skill = read_str(root, "skills/humancut/SKILL.md", &mut errors);
         if let Some((workflow, body)) = root_skill.split_once("## Core prose and reply patterns") {
             for cap in xref_re.captures_iter(workflow) {
                 if let Some(id) = cap.get(1).map(|m| m.as_str()) {
                     let needle = format!("**{id} ");
                     if !body.contains(&needle) {
                         errors.push(format!(
-                            "SKILL.md workflow references {id} which is missing from its Core patterns section"
+                            "skills/humancut/SKILL.md workflow references {id} which is missing from its Core patterns section"
                         ));
                     }
                 }
@@ -315,4 +324,162 @@ fn extract_regex(haystack: &str, pattern: &str) -> Option<String> {
     let re = Regex::new(pattern).ok()?;
     let caps = re.captures(haystack)?;
     caps.get(1).map(|m| m.as_str().to_string())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::build::run_build;
+    use std::path::PathBuf;
+    use std::sync::atomic::{AtomicU64, Ordering};
+
+    static COUNTER: AtomicU64 = AtomicU64::new(0);
+
+    fn copy_tree(src: &Path, dst: &Path) {
+        fs::create_dir_all(dst).expect("mkdir");
+        for entry in fs::read_dir(src).expect("read_dir") {
+            let entry = entry.expect("entry");
+            let ty = entry.file_type().expect("file_type");
+            let target = dst.join(entry.file_name());
+            if ty.is_dir() {
+                copy_tree(&entry.path(), &target);
+            } else if ty.is_file() {
+                fs::copy(entry.path(), target).expect("copy");
+            }
+        }
+    }
+
+    fn setup_minimal_repo(label: &str) -> PathBuf {
+        let src = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let id = COUNTER.fetch_add(1, Ordering::Relaxed);
+        let root = std::env::temp_dir().join(format!(
+            "humancut_val_{label}_{}_{}",
+            std::process::id(),
+            id
+        ));
+        for dir in [
+            "data",
+            "templates",
+            ".claude-plugin",
+            ".cursor-plugin",
+            "skills",
+            "references",
+        ] {
+            copy_tree(&src.join(dir), &root.join(dir));
+        }
+        for file in ["Cargo.toml", "CHANGELOG.md", "package.json", "README.md"] {
+            fs::copy(src.join(file), root.join(file)).expect("copy root file");
+        }
+        run_build(&root).expect("initial build");
+        root
+    }
+
+    fn assert_validation_contains(root: &Path, check_sync: bool, needle: &str) {
+        let err = run_validate(root, check_sync).expect_err("expected validation failure");
+        let msg = err.to_string();
+        assert!(msg.contains(needle), "expected {needle:?} in:\n{msg}");
+    }
+
+    #[test]
+    fn fails_on_version_mismatch_and_stale_root_skill() {
+        let root = setup_minimal_repo("ver_stale");
+        let cargo = fs::read_to_string(root.join("Cargo.toml")).unwrap();
+        let mutated = cargo.replacen("version = \"", "version = \"99.", 1);
+        fs::write(root.join("Cargo.toml"), mutated).unwrap();
+        fs::write(root.join("SKILL.md"), "stale").unwrap();
+
+        let err = run_validate(&root, false).unwrap_err();
+        let msg = err.to_string();
+        assert!(msg.contains("Cargo.toml version"), "{msg}");
+        assert!(msg.contains("stale root SKILL.md"), "{msg}");
+
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn fails_on_unsupported_yaml_field_and_package_json_version() {
+        let root = setup_minimal_repo("yaml_pkg");
+        let skill_path = root.join("skills/humancut/SKILL.md");
+        let skill = fs::read_to_string(&skill_path).unwrap();
+        fs::write(
+            &skill_path,
+            skill.replacen("---\n", "---\nallowed-tools: Bash\n", 1),
+        )
+        .unwrap();
+
+        let pkg_path = root.join("package.json");
+        let pkg = fs::read_to_string(&pkg_path).unwrap();
+        fs::write(&pkg_path, pkg.replacen("{", "{\"version\": \"1.0.0\",", 1)).unwrap();
+
+        let err = run_validate(&root, false).unwrap_err();
+        let msg = err.to_string();
+        assert!(
+            msg.contains("unsupported top-level YAML field allowed-tools:"),
+            "{msg}"
+        );
+        assert!(
+            msg.contains("package.json must NOT contain a 'version'"),
+            "{msg}"
+        );
+
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn fails_on_dangling_workflow_pattern_id_and_invalid_regex() {
+        let root = setup_minimal_repo("dangling_regex");
+        let skill_path = root.join("skills/humancut/SKILL.md");
+        let skill = fs::read_to_string(&skill_path).unwrap();
+        let mutated_skill = skill.replacen(
+            "## Core prose and reply patterns",
+            "Check ZZ-99 first.\n\n## Core prose and reply patterns",
+            1,
+        );
+        fs::write(&skill_path, mutated_skill).unwrap();
+
+        let pat_path = root.join("data/patterns.json");
+        let pat_raw = fs::read_to_string(&pat_path).unwrap();
+        let mut val: Value = serde_json::from_str(&pat_raw).unwrap();
+        // Inject an invalid regex on the first pattern that has a lint.regexes array.
+        let mut injected = false;
+        if let Some(cats) = val.get_mut("categories").and_then(|c| c.as_array_mut()) {
+            for cat in cats {
+                if let Some(pats) = cat.get_mut("patterns").and_then(|p| p.as_array_mut()) {
+                    for pat in pats {
+                        if let Some(arr) = pat
+                            .get_mut("lint")
+                            .and_then(|l| l.get_mut("regexes"))
+                            .and_then(|r| r.as_array_mut())
+                        {
+                            if !arr.is_empty() {
+                                arr[0] = Value::String("[unclosed".into());
+                                injected = true;
+                                break;
+                            }
+                        }
+                    }
+                }
+                if injected {
+                    break;
+                }
+            }
+        }
+        assert!(injected, "expected at least one regex pattern");
+        fs::write(&pat_path, serde_json::to_string_pretty(&val).unwrap()).unwrap();
+
+        let err = run_validate(&root, false).unwrap_err();
+        let msg = err.to_string();
+        assert!(msg.contains("unknown pattern ID ZZ-99"), "{msg}");
+        assert!(msg.contains("invalid regex"), "{msg}");
+
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn fails_on_check_sync_drift() {
+        let root = setup_minimal_repo("sync_drift");
+        fs::write(root.join("README.md"), "# Drifted\n").unwrap();
+        assert_validation_contains(&root, true, "is out of sync with data/ and templates/");
+        let _ = fs::remove_dir_all(&root);
+    }
 }

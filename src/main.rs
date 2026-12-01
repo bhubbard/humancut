@@ -4,6 +4,10 @@ use std::process::ExitCode;
 use clap::{Parser, Subcommand, ValueEnum};
 
 use humancut::build::run_build;
+use humancut::config::load_config;
+use humancut::error::HumancutError;
+use humancut::fix::fix_paths;
+use humancut::fs_walk::expand_input_paths;
 use humancut::lint::{format_findings, lint_paths, LintOptions, OutputFormat, Profile};
 use humancut::patterns_cmd::{list_patterns, show_pattern};
 use humancut::schema::{Scope, Strength};
@@ -27,7 +31,7 @@ struct Cli {
 enum Commands {
     /// Lint prose, social posts, HTML artifacts, or regulated pages
     Lint {
-        /// Files to lint (or '-' for stdin)
+        /// Files or directories to lint (or '-' for stdin)
         #[arg(required = true)]
         paths: Vec<String>,
         /// Lint profile
@@ -39,12 +43,18 @@ enum Commands {
         /// Allow em/en dashes (matches writer voice sample)
         #[arg(long)]
         allow_dashes: bool,
-        /// Maximum em/en dashes per paragraph before flagging
-        #[arg(long, default_value_t = 2)]
-        max_em_dashes: usize,
+        /// Maximum em/en dashes per paragraph before flagging [default: 2]
+        #[arg(long)]
+        max_em_dashes: Option<usize>,
         /// Minimum strength level to report and fail on
         #[arg(long, value_enum, default_value_t = CliStrength::Weak)]
         fail_on: CliStrength,
+        /// Path to .humancut.toml config file
+        #[arg(long)]
+        config: Option<PathBuf>,
+        /// Apply safe mechanical fixes (invisible spaces, ChatGPT tracking params, curly quotes)
+        #[arg(long)]
+        fix: bool,
     },
     /// Score a draft (0-100 pattern hygiene) or compare Before vs After
     Score {
@@ -61,12 +71,15 @@ enum Commands {
         /// Allow em/en dashes (matches writer voice sample)
         #[arg(long)]
         allow_dashes: bool,
-        /// Maximum em/en dashes per paragraph before flagging
-        #[arg(long, default_value_t = 2)]
-        max_em_dashes: usize,
+        /// Maximum em/en dashes per paragraph before flagging [default: 2]
+        #[arg(long)]
+        max_em_dashes: Option<usize>,
         /// Exit 1 if score (or 'after' score) is below this threshold
         #[arg(long)]
         min_score: Option<u8>,
+        /// Path to .humancut.toml config file
+        #[arg(long)]
+        config: Option<PathBuf>,
     },
     /// Regenerate README.md, SKILL.md files, and references/patterns.md from data/
     Build {
@@ -220,15 +233,39 @@ fn run(cli: Cli) -> humancut::error::Result<ExitCode> {
             allow_dashes,
             max_em_dashes,
             fail_on,
+            config,
+            fix,
         } => {
+            let cwd = std::env::current_dir().map_err(|source| HumancutError::Io {
+                path: PathBuf::from("."),
+                source,
+            })?;
+            let cfg = load_config(config.as_deref(), &cwd)?;
             let opts = LintOptions {
                 profile: profile.into(),
                 format: format.into(),
-                allow_dashes,
-                max_em_dashes,
+                allow_dashes: allow_dashes || cfg.allow_dashes.unwrap_or(false),
+                max_em_dashes: max_em_dashes.or(cfg.max_em_dashes).unwrap_or(2),
                 fail_on: fail_on.into(),
+                ignore_patterns: cfg.ignore_patterns,
+                regulated_paths: cfg.regulated_paths,
+                social_paths: cfg.social_paths,
             };
-            let findings = lint_paths(&paths, &opts)?;
+            let target_paths = if fix {
+                let expanded = expand_input_paths(&paths)?;
+                let report = fix_paths(&expanded)?;
+                eprintln!(
+                    "Fixed {} file(s): {} invisible char(s), {} tracking param(s), {} curly quote(s)",
+                    report.files_changed,
+                    report.invisible_chars_fixed,
+                    report.tracking_params_fixed,
+                    report.curly_quotes_fixed
+                );
+                expanded
+            } else {
+                paths
+            };
+            let findings = lint_paths(&target_paths, &opts)?;
             let rendered = format_findings(&findings, opts.format)?;
             if !rendered.is_empty() {
                 println!("{rendered}");
@@ -247,11 +284,20 @@ fn run(cli: Cli) -> humancut::error::Result<ExitCode> {
             allow_dashes,
             max_em_dashes,
             min_score,
+            config,
         } => {
+            let cwd = std::env::current_dir().map_err(|source| HumancutError::Io {
+                path: PathBuf::from("."),
+                source,
+            })?;
+            let cfg = load_config(config.as_deref(), &cwd)?;
             let opts = LintOptions {
                 profile: profile.into(),
-                allow_dashes,
-                max_em_dashes,
+                allow_dashes: allow_dashes || cfg.allow_dashes.unwrap_or(false),
+                max_em_dashes: max_em_dashes.or(cfg.max_em_dashes).unwrap_or(2),
+                ignore_patterns: cfg.ignore_patterns,
+                regulated_paths: cfg.regulated_paths,
+                social_paths: cfg.social_paths,
                 ..LintOptions::default()
             };
             let fmt: ScoreOutputFormat = format.into();

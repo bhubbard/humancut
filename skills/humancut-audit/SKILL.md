@@ -5,7 +5,7 @@ description: |
   Use when checking a draft, LinkedIn/X post, or thread reply against the 86-pattern catalog.
 license: MIT
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
 ---
 
 # Humancut Audit: non-destructive slop detector

@@ -7,9 +7,9 @@
 Remove AI writing tells, audit drafts for slop, and build scannable HTML pages.
 
 `humancut` merges the best of three open-source projects into one Pure-Rust CLI and multi-agent skill suite:
-- **[blader/humanizer](https://github.com/blader/humanizer)** — editorial craft, severity tiering, voice-sample matching, fact-preservation audit, prompt-injection defense, and multi-agent packaging.
-- **[FeedHive/ai-slop-detector](https://github.com/FeedHive/ai-slop-detector)** — structured pattern dataset, non-destructive audit mode, social/LinkedIn slop, and cliché metaphors.
-- **[bhubbard/grenade](https://github.com/bhubbard/grenade)** — job-to-form HTML artifact blueprints, strict layout/word budgets, restrained 5-size style kit, regulated/bilingual rules, and Pure-Rust linting.
+- **[blader/humanizer](https://github.com/blader/humanizer)**: editorial craft, severity tiering, voice-sample matching, fact-preservation audit, prompt-injection defense, and multi-agent packaging.
+- **[FeedHive/ai-slop-detector](https://github.com/FeedHive/ai-slop-detector)**: structured pattern dataset, non-destructive audit mode, social/LinkedIn slop, and cliché metaphors.
+- **[bhubbard/grenade](https://github.com/bhubbard/grenade)**: job-to-form HTML artifact blueprints, strict layout/word budgets, restrained 5-size style kit, regulated/bilingual rules, and Pure-Rust linting.
 
 ## Before / After
 
@@ -46,7 +46,7 @@ Words:               88 -> 64 (-24, -27.3%)
 /plugin install humancut@humancut
 ```
 
-### Codex / Cursor / Gemini CLI / Other Agents
+### Codex, Cursor, Gemini CLI, and other agents
 ```bash
 npx skills add bhubbard/humancut --global --agent '*'
 ```
@@ -99,21 +99,25 @@ humancut validate --check-sync
 
 ## Scoring rubric
 
-`humancut score` computes a deterministic `0–100` **pattern-hygiene score** (it is **not** an "AI probability %" guess):
+`humancut score` computes a deterministic `0-100` **pattern-hygiene score** (it is **not** an "AI probability %" guess). Starting from `100`, it deducts `12` per Strong finding, `6` per Medium finding, and `3` per Weak finding; from the 4th hit of the same pattern ID onward, penalties drop to `3` (Strong), `2` (Medium), and `1` (Weak), floored at `0`.
 
-- **Deductions from 100:** `Strong = -12`, `Medium = -6`, `Weak = -3`.
-- **Diminishing repeats:** From the 4th hit of the same pattern ID onward, penalties drop to `-3` (Strong), `-2` (Medium), and `-1` (Weak), floored at `0`.
-- **Grade bands:** `Clean` (`90–100`), `Minor polish` (`75–89`), `Needs rewrite` (`50–74`), `Heavy slop` (`0–49`).
+| Score | Grade |
+|---|---|
+| `90-100` | Clean |
+| `75-89` | Minor polish |
+| `50-74` | Needs rewrite |
+| `0-49` | Heavy slop |
 
 ## Configuration (`.humancut.toml`)
 
 Place a `.humancut.toml` in your project root to set defaults:
 
 ```toml
-profile = "prose"
-min_score = 85
-ignore = ["VO-02"]
-exclude = ["CHANGELOG.md", "vendor/**"]
+allow_dashes = false
+max_em_dashes = 2
+ignore_patterns = ["VO-02"]
+regulated_paths = ["legal/", "disclosures/"]
+social_paths = ["social/", "linkedin/"]
 ```
 
 ## CI & Git hooks
@@ -144,9 +148,9 @@ See [`references/patterns.md`](references/patterns.md) for the full catalog.
 
 ## Examples
 
-- **HTML artifacts (9 forms & before/after):** [`sloppy-dashboard.html`](examples/sloppy-dashboard.html) → [`fixed-dashboard.html`](examples/fixed-dashboard.html), [`decision-page.html`](examples/decision-page.html), [`monthly-report.html`](examples/monthly-report.html), [`hiring-dashboard.html`](examples/hiring-dashboard.html), [`expense-guide.html`](examples/expense-guide.html), [`pitch-slides.html`](examples/pitch-slides.html), [`deal-pricer.html`](examples/deal-pricer.html), [`support-cheat-sheet.html`](examples/support-cheat-sheet.html)
-- **Prose & social:** [`sloppy-prose.md`](examples/sloppy-prose.md) → [`clean-prose.md`](examples/clean-prose.md), [`sloppy-social.md`](examples/sloppy-social.md) → [`clean-social.md`](examples/clean-social.md)
-- **Regulated:** [`regulated-sloppy.html`](examples/regulated-sloppy.html) → [`regulated-clean.html`](examples/regulated-clean.html)
+- HTML artifacts (9 forms and before/after): [`sloppy-dashboard.html`](examples/sloppy-dashboard.html) -> [`fixed-dashboard.html`](examples/fixed-dashboard.html), [`decision-page.html`](examples/decision-page.html), [`monthly-report.html`](examples/monthly-report.html), [`hiring-dashboard.html`](examples/hiring-dashboard.html), [`expense-guide.html`](examples/expense-guide.html), [`pitch-slides.html`](examples/pitch-slides.html), [`deal-pricer.html`](examples/deal-pricer.html), [`support-cheat-sheet.html`](examples/support-cheat-sheet.html)
+- Prose and social: [`sloppy-prose.md`](examples/sloppy-prose.md) -> [`clean-prose.md`](examples/clean-prose.md), [`sloppy-social.md`](examples/sloppy-social.md) -> [`clean-social.md`](examples/clean-social.md)
+- Regulated: [`regulated-sloppy.html`](examples/regulated-sloppy.html) -> [`regulated-clean.html`](examples/regulated-clean.html)
 
 ## License
 

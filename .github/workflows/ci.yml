@@ -44,13 +44,19 @@ jobs:
           cargo run -- score --min-score 100 examples/clean-prose.md
           cargo run -- score --min-score 100 --profile social examples/clean-social.md
           cargo run -- score --min-score 100 --profile regulated examples/regulated-clean.html
+      - name: Dogfood repo docs
+        run: |
+          cargo run -- score --min-score 100 README.md
+          cargo run -- score --min-score 100 CONTRIBUTING.md
+          cargo run -- score --min-score 100 SECURITY.md
+          cargo run -- score --min-score 100 AGENTS.md
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
       - name: Skills discovery
         id: skills-discovery
         run: |
-          output="$(npx --yes skills add . --list)"
+          output="$(NO_COLOR=1 npx --yes skills add . --list | sed -E 's/\x1b\[[0-9;]*[[:alpha:]]//g')"
           echo "$output"
           for skill in humancut humancut-audit humancut-page; do
             if ! grep -Eq "(^|[^[:alnum:]_-])${skill}([^[:alnum:]_-]|$)" <<< "$output"; then

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.1
+
+- Fixed CI `Skills discovery` ANSI color escape handling (`NO_COLOR=1` + `sed` strip) and added `Dogfood repo docs` (`score --min-score 100`) step.
+- Switched macOS release runners in `.github/workflows/release.yml` from `macos-14` to `macos-latest`.
+- Updated `toml` dependency to `1.2` (superseding Dependabot PR #1).
+- Cleaned `README.md` and `AGENTS.md` so all repo documentation scores `100/100` under `humancut score`.
+
 ## 1.1.0
 
 - **Multi-skill discovery layout:** Moved the core skill from root `SKILL.md` to `skills/humancut/SKILL.md` alongside `skills/humancut-audit/SKILL.md` and `skills/humancut-page/SKILL.md`, and updated `.claude-plugin/plugin.json` and `package.json` for `npx skills add` and `pi` compatibility.

@@ -6,7 +6,7 @@ description: |
   strict layout budgets, restrained 5-size style kit, and zero AI slop.
 license: MIT
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
 ---
 
 # Humancut Page: anti-slop artifacts and web pages

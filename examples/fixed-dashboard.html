@@ -1,0 +1,148 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>October Growth Report</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: one column report. Header line, title, ask, 3 tiles, one chart, then 4 event cards. Claude style kit. */
+:root {
+  --bg: #fff; --soft: #f9f9f9; --card: #fff;
+  --text: rgba(0,0,0,.9); --text-2: rgba(0,0,0,.6); --text-3: rgba(0,0,0,.47);
+  --line: rgba(0,0,0,.12); --shadow: 0 4px 20px rgba(0,0,0,.075);
+  --clay: #d97757; --clay-strong: #c6613f; --gray-bar: rgba(0,0,0,.18);
+  --good: #006c10; --good-bg: rgba(16,161,34,.14);
+  --bad: #a42528; --bad-bg: rgba(220,60,61,.12);
+  --watch: #794c02; --watch-bg: rgba(251,179,21,.16);
+  --serif: Georgia, "Times New Roman", serif;
+  --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #151515; --soft: #0b0b0b; --card: #1f1f1f;
+  --text: rgba(255,255,255,.93); --text-2: rgba(255,255,255,.57); --text-3: rgba(255,255,255,.4);
+  --line: rgba(255,255,255,.12); --shadow: none; --gray-bar: rgba(255,255,255,.22);
+  --good: #53c556; --bad: #f17778; --watch: #e49c06; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #151515; --soft: #0b0b0b; --card: #1f1f1f;
+  --text: rgba(255,255,255,.93); --text-2: rgba(255,255,255,.57); --text-3: rgba(255,255,255,.4);
+  --line: rgba(255,255,255,.12); --shadow: none; --gray-bar: rgba(255,255,255,.22);
+  --good: #53c556; --bad: #f17778; --watch: #e49c06; color-scheme: dark; }
+
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.55 var(--sans); }
+.wrap { max-width: 920px; margin: 0 auto; padding-block: 8px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 22px; }
+h1, h2 { font-family: var(--serif); font-weight: 400; margin: 0; text-wrap: balance; }
+h1 { font-size: 32px; line-height: 1.2; } h2 { font-size: 22px; line-height: 1.3; }
+.meta { font-size: 13px; color: var(--text-2); border-bottom: 1px solid var(--line); padding: 12px 0; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); padding: 20px; min-width: 0; }
+.num { font-size: 40px; font-weight: 500; line-height: 1; font-variant-numeric: tabular-nums; }
+.pill { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 13px; font-weight: 500; }
+.good { color: var(--good); background: var(--good-bg); } .watch { color: var(--watch); background: var(--watch-bg); }
+.label { font-size: 13px; color: var(--text-2); }
+
+.ask { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 16px; }
+.ask b { color: var(--clay-strong); }
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.tile { display: flex; flex-direction: column; gap: 10px; }
+.chart svg { display: block; width: 100%; height: auto; margin-top: 12px; }
+.chart text { font-family: var(--sans); font-size: 13px; fill: var(--text-2); }
+.chart text.v { font-size: 16px; font-weight: 600; fill: var(--text); }
+
+.events { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+.ev { display: flex; flex-direction: column; gap: 14px; }
+.ev-head { display: flex; gap: 10px; align-items: center; font-weight: 600; }
+.ev-head svg { flex: none; width: 22px; height: 22px; stroke: var(--text-2); fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.bars { display: flex; flex-direction: column; gap: 8px; }
+.bar-row { display: grid; grid-template-columns: 92px 1fr 48px; gap: 10px; align-items: center; font-size: 13px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.track { height: 12px; border-radius: 6px; background: var(--soft); border: 1px solid var(--line); overflow: hidden; }
+.fill { height: 100%; background: var(--gray-bar); }
+.fill.clay { background: var(--clay); }
+.bar-row b { color: var(--text); text-align: right; }
+.big { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 640px) {
+  .tiles { grid-template-columns: 1fr; }
+  .events { grid-template-columns: 1fr; }
+  h1 { font-size: 22px; }
+}
+</style>
+
+<div class="wrap">
+  <div class="meta">Growth report · October 2026 · From Alex to the Northwind team · For your reading</div>
+
+  <h1>October brought more new customers and fewer cancellations, while revenue barely moved</h1>
+
+  <div class="ask"><b>Questions or ideas?</b> Reply to Alex.</div>
+
+  <div class="tiles">
+    <div class="card tile"><span class="label">Monthly revenue</span><span class="num">$87,569</span><span><span class="pill good">+1.2% vs September</span></span></div>
+    <div class="card tile"><span class="label">Visitors</span><span class="num">51,600</span><span><span class="pill good">+7.9% vs September</span></span></div>
+    <div class="card tile"><span class="label">Signups</span><span class="num">1,930</span><span><span class="pill good">+17.7% vs September</span></span></div>
+  </div>
+
+  <div class="card chart">
+    <h2>We added 53 paying customers in October</h2>
+    <svg viewBox="0 0 640 262" role="img" aria-label="Paying customers: 1,254 in September, plus 86 new, minus 33 cancelled, 1,307 in October">
+      <!-- grid: y(v) = 20 + (1360 - v) * 1.1875 -->
+      <g stroke="var(--line)" stroke-width="1">
+        <line x1="60" y1="210" x2="630" y2="210"></line>
+        <line x1="60" y1="150.6" x2="630" y2="150.6"></line>
+        <line x1="60" y1="91.25" x2="630" y2="91.25"></line>
+        <line x1="60" y1="31.9" x2="630" y2="31.9"></line>
+      </g>
+      <g text-anchor="end">
+        <text x="52" y="214">1,200</text>
+        <text x="52" y="155">1,250</text>
+        <text x="52" y="95">1,300</text>
+        <text x="52" y="36">1,350</text>
+      </g>
+      <g stroke="var(--text-3)" stroke-dasharray="3 3" stroke-width="1">
+        <line x1="187" y1="145.9" x2="242" y2="145.9"></line>
+        <line x1="322" y1="43.75" x2="377" y2="43.75"></line>
+        <line x1="457" y1="82.9" x2="512" y2="82.9"></line>
+      </g>
+      <rect x="107" y="145.9" width="80" height="64.1" rx="3" fill="var(--gray-bar)"></rect>
+      <rect x="242" y="43.75" width="80" height="102.15" rx="3" fill="var(--good)" opacity=".75"></rect>
+      <rect x="377" y="43.75" width="80" height="39.15" rx="3" fill="var(--bad)" opacity=".75"></rect>
+      <rect x="512" y="82.9" width="80" height="127.1" rx="3" fill="var(--clay)"></rect>
+      <g text-anchor="middle">
+        <text class="v" x="147" y="138">1,254</text>
+        <text class="v" x="282" y="36">+86</text>
+        <text class="v" x="417" y="36">−33</text>
+        <text class="v" x="552" y="75">1,307</text>
+        <text x="147" y="234">September</text>
+        <text x="282" y="234">New paying</text>
+        <text x="417" y="234">Cancelled</text>
+        <text x="552" y="234">October</text>
+        <text x="282" y="254">64 in September</text>
+        <text x="417" y="254">47 in September</text>
+      </g>
+    </svg>
+  </div>
+
+  <h2>4 things that changed in October</h2>
+  <div class="events">
+    <div class="card ev">
+      <div class="ev-head"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Annual plan launched on Oct 1</div>
+      <div class="bars">
+        <div class="bar-row"><span>Chose annual</span><div class="track"><div class="fill clay" style="width:31%"></div></div><b>27</b></div>
+        <div class="bar-row"><span>New paying</span><div class="track"><div class="fill" style="width:100%"></div></div><b>86</b></div>
+      </div>
+    </div>
+    <div class="card ev">
+      <div class="ev-head"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M10 9v6M14 9v6"></path></svg>2 Google Ads campaigns paused on Oct 12</div>
+      <div><span class="big">~$4k</span> <span class="label">saved</span></div>
+    </div>
+    <div class="card ev">
+      <div class="ev-head"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"></path></svg>Support tickets since the help center move</div>
+      <div><span class="pill good">−18%</span></div>
+    </div>
+    <div class="card ev">
+      <div class="ev-head"><svg viewBox="0 0 24 24"><path d="M3 6h18v12H3z"></path><path d="M3 7l9 6 9-6"></path></svg>Onboarding email test: day-7 activation <span class="pill watch">Still running</span></div>
+      <div class="bars">
+        <div class="bar-row"><span>Before</span><div class="track"><div class="fill" style="width:38%"></div></div><b>38%</b></div>
+        <div class="bar-row"><span>With test</span><div class="track"><div class="fill clay" style="width:44%"></div></div><b>44%</b></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body></html>

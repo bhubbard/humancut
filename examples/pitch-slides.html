@@ -1,0 +1,301 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Northwind AI at Work Pitch</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: a 6-slide pitch deck, header line on top, one big visual and one sentence per slide, nav bar at the bottom */
+:root {
+  --bg: #fff; --soft: #f9f9f9; --card: #fff;
+  --text: rgba(0,0,0,.9); --text-2: rgba(0,0,0,.6); --text-3: rgba(0,0,0,.47);
+  --line: rgba(0,0,0,.12); --shadow: 0 4px 20px rgba(0,0,0,.075);
+  --gray-mark: rgba(0,0,0,.12);
+  --clay: #d97757; --clay-strong: #c6613f; --clay-bg: rgba(217,119,87,.12);
+  --good: #006c10; --good-bg: rgba(16,161,34,.14);
+  --bad: #a42528; --bad-bg: rgba(220,60,61,.12);
+  --watch: #794c02; --watch-bg: rgba(251,179,21,.16);
+  --serif: Georgia, "Times New Roman", serif;
+  --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #151515; --soft: #0b0b0b; --card: #1f1f1f;
+  --text: rgba(255,255,255,.93); --text-2: rgba(255,255,255,.57); --text-3: rgba(255,255,255,.4);
+  --line: rgba(255,255,255,.12); --shadow: none; --gray-mark: rgba(255,255,255,.14);
+  --clay-bg: rgba(217,119,87,.18);
+  --good: #53c556; --bad: #f17778; --watch: #e49c06; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #151515; --soft: #0b0b0b; --card: #1f1f1f;
+  --text: rgba(255,255,255,.93); --text-2: rgba(255,255,255,.57); --text-3: rgba(255,255,255,.4);
+  --line: rgba(255,255,255,.12); --shadow: none; --gray-mark: rgba(255,255,255,.14);
+  --clay-bg: rgba(217,119,87,.18);
+  --good: #53c556; --bad: #f17778; --watch: #e49c06; color-scheme: dark; }
+
+html, body { height: 100%; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.55 var(--sans); }
+h1, h2 { font-family: var(--serif); font-weight: 400; margin: 0; text-wrap: balance; }
+h1, .t { font-size: 32px; line-height: 1.2; }
+h2 { font-size: 22px; line-height: 1.3; }
+p { margin: 0; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); padding: 20px; }
+.num { font-size: 40px; font-weight: 500; line-height: 1; font-variant-numeric: tabular-nums; }
+.lbl { font-size: 13px; color: var(--text-2); }
+.pill { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 13px; font-weight: 500; }
+.watch { color: var(--watch); background: var(--watch-bg); }
+button { font: 500 16px var(--sans); border-radius: 10px; padding: 10px 16px; cursor: pointer; background: var(--card); color: var(--text); border: 1px solid var(--line); }
+button.main { background: var(--clay-strong); color: #fff; border: 0; }
+button:disabled { opacity: .4; cursor: default; }
+button:focus-visible { outline: 2px solid var(--clay); outline-offset: 2px; }
+b { font-weight: 600; }
+
+.deck { height: 100%; display: flex; flex-direction: column; }
+.wrap { width: 100%; max-width: 960px; margin: 0 auto; box-sizing: border-box;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.meta { font-size: 13px; color: var(--text-2); border-bottom: 1px solid var(--line); }
+.meta .wrap { padding-block: 12px; }
+.stage { flex: 1; overflow-y: auto; display: flex; }
+.slide { margin: auto 0; width: 100%; }
+.slide > .wrap { padding-block: 32px; display: flex; flex-direction: column; gap: 28px; }
+.nav { border-top: 1px solid var(--line); background: var(--bg); }
+.nav .wrap { padding-block: 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.count { font-size: 13px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+
+/* slide 1 */
+.ask { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 20px; border-radius: 14px; background: var(--clay-bg); }
+.ask p { font-size: 22px; font-family: var(--serif); line-height: 1.3; min-width: 0; flex: 1 1 320px; }
+.ask b { color: var(--clay-strong); font-weight: 400; }
+.reasons { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 16px; }
+.reasons .card { display: flex; flex-direction: column; gap: 10px; }
+.reasons .num { color: var(--text); }
+.reasons .card:first-child .num { color: var(--clay-strong); }
+
+/* equation (slide 2) */
+.eq { display: flex; align-items: stretch; gap: 12px; flex-wrap: wrap; }
+.eq .card { flex: 1 1 180px; display: flex; flex-direction: column; gap: 10px; }
+.eq .op { font-size: 32px; color: var(--text-3); align-self: center; font-family: var(--serif); }
+.eq .total { background: var(--clay-bg); border-color: transparent; box-shadow: none; }
+.eq .total .num { color: var(--clay-strong); }
+
+/* waffle (slide 3) */
+.split { display: grid; grid-template-columns: minmax(0, 280px) minmax(0, 1fr); gap: 32px; align-items: center; }
+.waffle { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; max-width: 280px; }
+.waffle i { aspect-ratio: 1; border-radius: 3px; background: var(--gray-mark); }
+.waffle i.on { background: var(--clay); }
+.legend { display: flex; flex-direction: column; gap: 18px; }
+.legend div { display: flex; align-items: center; gap: 14px; }
+.sw { width: 16px; height: 16px; border-radius: 3px; flex: none; }
+
+/* weeks (slide 4) */
+.weeks { display: grid; grid-template-columns: repeat(6, minmax(0,1fr)); gap: 10px; align-items: end; }
+.wk { display: flex; flex-direction: column; gap: 8px; align-items: stretch; text-align: center; }
+.bar-area { height: 140px; display: flex; align-items: flex-end; }
+.bar { width: 100%; border-radius: 8px 8px 4px 4px; background: var(--gray-mark); }
+.wk.first .bar { background: var(--clay); }
+.wk .v { font-size: 13px; font-weight: 600; }
+.wk .d { font-size: 13px; color: var(--text-2); line-height: 1.35; }
+.row2 { display: grid; grid-template-columns: minmax(0,2fr) minmax(0,1fr); gap: 16px; }
+.chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.chip { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; }
+.chip svg { width: 18px; height: 18px; stroke: var(--text-2); fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+/* price (slide 5) */
+.price { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(0,1fr); gap: 16px; }
+.price .card { display: flex; flex-direction: column; gap: 12px; }
+.price .big .num { color: var(--clay-strong); }
+.list { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.list li { display: flex; gap: 10px; align-items: flex-start; }
+.list svg { width: 18px; height: 18px; flex: none; margin-top: 3px; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ok svg { stroke: var(--good); }
+
+/* timeline (slide 6) */
+.tl { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; }
+.tl::before { content: ""; position: absolute; left: 6px; right: 6px; top: 7px; height: 2px; background: var(--line); }
+.stop { position: relative; display: flex; flex-direction: column; gap: 6px; padding-top: 28px; }
+.dot { position: absolute; top: 0; left: 0; width: 16px; height: 16px; border-radius: 50%; background: var(--bg); border: 2px solid var(--text-3); box-sizing: border-box; }
+.stop.key .dot { background: var(--clay); border-color: var(--clay); }
+.stop .date { font-weight: 600; font-variant-numeric: tabular-nums; }
+.stop.key .date { color: var(--clay-strong); }
+.contact { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+.contact .who { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.email { font-size: 22px; font-family: var(--serif); user-select: all; overflow-wrap: anywhere; }
+
+@media (max-width: 720px) {
+  h1, .t { font-size: 22px; }
+  .reasons, .price, .row2 { grid-template-columns: 1fr; }
+  .split { grid-template-columns: 1fr; gap: 20px; }
+  .eq .op { width: 100%; text-align: center; font-size: 22px; }
+  .weeks { gap: 6px; }
+  .bar-area { height: 100px; }
+  .tl { grid-template-columns: 1fr 1fr; row-gap: 20px; }
+  .tl::before { display: none; }
+  .slide > .wrap { padding-block: 20px; gap: 20px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .slide:not([hidden]) > .wrap { animation: in .25s ease-out; }
+  @keyframes in { from { opacity: .4; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+}
+</style>
+
+<div class="deck">
+  <div class="meta"><div class="wrap">AI at work proposal · Sam Rivera to Mr. Alvarez · Nov 2026 · Yes by Nov 20</div></div>
+
+  <main class="stage" id="stage">
+
+    <!-- 1 -->
+    <section class="slide" data-i="0">
+      <div class="wrap">
+        <h1>Train 40 Northwind managers to use Claude on their own work in 6 weeks</h1>
+        <div class="ask">
+          <p>Reply yes to Sam Rivera by <b>Fri Nov 20</b> to start on <b>Tue Jan 12</b>.</p>
+        </div>
+        <div class="reasons">
+          <div class="card"><span class="num">4.5 h</span><span><b>Saved per manager each week</b> at our last 3 clients</span></div>
+          <div class="card"><span class="num">87%</span><span><b>Still use Claude daily</b> 3 months after the program</span></div>
+          <div class="card"><span class="num">$600</span><span><b>Per manager</b>, $24,000 for all 40</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section class="slide" data-i="1" hidden="">
+      <div class="wrap">
+        <h2 class="t">Managers at our last 3 clients saved 4.5 hours a week on average</h2>
+        <div class="eq">
+          <div class="card"><span class="num">4.5 h</span><span class="lbl">Saved per manager per week, week 1 vs week 6</span></div>
+          <span class="op">×</span>
+          <div class="card"><span class="num">40</span><span class="lbl">Northwind managers in the program</span></div>
+          <span class="op">=</span>
+          <div class="card total"><span class="num">180 h</span><span class="lbl">A week back for Northwind at the same average</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section class="slide" data-i="2" hidden="">
+      <div class="wrap">
+        <h2 class="t">87% of managers still use Claude every day 3 months later</h2>
+        <div class="split">
+          <div class="waffle" id="waffle" role="img" aria-label="87 of 100 squares filled"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="legend">
+            <div><span class="sw" style="background:var(--clay)"></span><span class="num" style="color:var(--clay-strong)">87%</span><span><b>Daily users</b> after 3 months</span></div>
+            <div><span class="sw" style="background:var(--gray-mark)"></span><span class="num">13%</span><span><b>Not daily</b></span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section class="slide" data-i="3" hidden="">
+      <div class="wrap">
+        <h2 class="t">6 weeks and 9.5 hours per manager, all spent on their real work</h2>
+        <div class="weeks" role="img" aria-label="Week 1 is a 2 hour live kickoff, weeks 2 to 6 are 90 minute hands-on sessions">
+          <div class="wk first"><span class="v">2 h</span><div class="bar-area"><div class="bar" style="height:100%"></div></div><span class="d"><b>Kickoff</b><br>Jan 12</span></div>
+          <div class="wk"><span class="v">90 min</span><div class="bar-area"><div class="bar" style="height:75%"></div></div><span class="d"><b>Wk 2</b><br>Jan 19</span></div>
+          <div class="wk"><span class="v">90 min</span><div class="bar-area"><div class="bar" style="height:75%"></div></div><span class="d"><b>Wk 3</b><br>Jan 26</span></div>
+          <div class="wk"><span class="v">90 min</span><div class="bar-area"><div class="bar" style="height:75%"></div></div><span class="d"><b>Wk 4</b><br>Feb 2</span></div>
+          <div class="wk"><span class="v">90 min</span><div class="bar-area"><div class="bar" style="height:75%"></div></div><span class="d"><b>Wk 5</b><br>Feb 9</span></div>
+          <div class="wk"><span class="v">90 min</span><div class="bar-area"><div class="bar" style="height:75%"></div></div><span class="d"><b>Wk 6</b><br>Feb 16</span></div>
+        </div>
+        <div class="row2">
+          <div class="card">
+            <h2>Each session uses the work they already do</h2>
+            <div class="chips">
+              <span class="chip"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3 7l9 6 9-6"></path></svg>Emails</span>
+              <span class="chip"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"></path><path d="M9 12h7M9 16h7"></path></svg>Reports</span>
+              <span class="chip"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Planning</span>
+              <span class="chip"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M3 10h18M3 15h18M9 4v16"></path></svg>Spreadsheets</span>
+            </div>
+          </div>
+          <div class="card"><span class="num">120</span><span><b>Workflows built</b>, 3 per manager, kept in daily use</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section class="slide" data-i="4" hidden="">
+      <div class="wrap">
+        <h2 class="t">The full program costs $24,000 for 40 managers</h2>
+        <div class="price">
+          <div class="card big"><span class="num">$24,000</span><span><b>Total</b>, $600 per manager</span></div>
+          <div class="card">
+            <h2>Included</h2>
+            <ul class="list ok">
+              <li><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"></path></svg>2-hour live kickoff</li>
+              <li><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"></path></svg>5 hands-on sessions of 90 min</li>
+              <li><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"></path></svg>3 workflows built per manager</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h2>Not included</h2>
+            <span><span class="pill watch">Claude licenses</span></span>
+            <span>Northwind buys these separately.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section class="slide" data-i="5" hidden="">
+      <div class="wrap">
+        <h2 class="t">Reply yes by Fri Nov 20 and your managers start on Tue Jan 12</h2>
+        <div class="tl">
+          <div class="stop"><span class="dot"></span><span class="date">Nov 2</span><span class="lbl">Proposal sent</span></div>
+          <div class="stop key"><span class="dot"></span><span class="date">Nov 20</span><span class="lbl">Your yes is due</span></div>
+          <div class="stop"><span class="dot"></span><span class="date">Jan 12</span><span class="lbl">Live kickoff, 40 managers</span></div>
+          <div class="stop"><span class="dot"></span><span class="date">Feb 16</span><span class="lbl">Week 6, last session</span></div>
+        </div>
+        <div class="card contact">
+          <div class="who"><span class="lbl">Reply to Sam Rivera</span><span class="email" id="email">sam@brightpath.example</span></div>
+          <button class="main" id="copy">Copy email</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <nav class="nav" aria-label="Slides">
+    <div class="wrap">
+      <button id="prev" disabled="">Back</button>
+      <span class="count" id="count">1 / 6</span>
+      <button class="main" id="next">Next</button>
+    </div>
+  </nav>
+</div>
+
+<script>
+(function () {
+  var w = document.getElementById('waffle');
+  for (var k = 0; k < 100; k++) { var c = document.createElement('i'); if (k < 87) c.className = 'on'; w.appendChild(c); }
+
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var i = 0, prev = document.getElementById('prev'), next = document.getElementById('next'), count = document.getElementById('count'), stage = document.getElementById('stage');
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach(function (s, j) { s.hidden = j !== i; });
+    count.textContent = (i + 1) + ' / ' + slides.length;
+    prev.disabled = i === 0;
+    next.disabled = i === slides.length - 1;
+    stage.scrollTop = 0;
+  }
+  prev.onclick = function () { show(i - 1); };
+  next.onclick = function () { show(i + 1); };
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') { show(i + 1); e.preventDefault(); }
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') { show(i - 1); e.preventDefault(); }
+  });
+  var x0 = null;
+  stage.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+  stage.addEventListener('touchend', function (e) {
+    if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null;
+    if (Math.abs(dx) > 50) show(i + (dx < 0 ? 1 : -1));
+  });
+
+  var btn = document.getElementById('copy'), em = document.getElementById('email');
+  btn.onclick = function () {
+    function sel() { var r = document.createRange(); r.selectNodeContents(em); var s = getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent = 'Selected, press copy'; }
+    try {
+      navigator.clipboard.writeText(em.textContent).then(function () { btn.textContent = 'Copied'; }, sel);
+    } catch (e) { sel(); }
+  };
+  show(0);
+})();
+</script>
+
+</body></html>

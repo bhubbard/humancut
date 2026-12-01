@@ -1,0 +1,243 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Team Plan Deal Pricer</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: one-screen tool. Inputs on the left, the price big on the right, email underneath. */
+:root {
+  --bg: #fff; --soft: #f9f9f9; --card: #fff;
+  --text: rgba(0,0,0,.9); --text-2: rgba(0,0,0,.6); --text-3: rgba(0,0,0,.47);
+  --line: rgba(0,0,0,.12); --shadow: 0 4px 20px rgba(0,0,0,.075);
+  --clay: #d97757; --clay-strong: #c6613f; --bar: rgba(0,0,0,.14);
+  --good: #006c10; --good-bg: rgba(16,161,34,.14);
+  --bad: #a42528; --bad-bg: rgba(220,60,61,.12);
+  --watch: #794c02; --watch-bg: rgba(251,179,21,.16);
+  --serif: Georgia, "Times New Roman", serif;
+  --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #151515; --soft: #0b0b0b; --card: #1f1f1f;
+  --text: rgba(255,255,255,.93); --text-2: rgba(255,255,255,.57); --text-3: rgba(255,255,255,.4);
+  --line: rgba(255,255,255,.12); --shadow: none; --bar: rgba(255,255,255,.18);
+  --good: #53c556; --bad: #f17778; --watch: #e49c06; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #151515; --soft: #0b0b0b; --card: #1f1f1f;
+  --text: rgba(255,255,255,.93); --text-2: rgba(255,255,255,.57); --text-3: rgba(255,255,255,.4);
+  --line: rgba(255,255,255,.12); --shadow: none; --bar: rgba(255,255,255,.18);
+  --good: #53c556; --bad: #f17778; --watch: #e49c06; color-scheme: dark; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.55 var(--sans); }
+.wrap { max-width: 1080px; margin: 0 auto; padding-block: 8px 32px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2 { font-family: var(--serif); font-weight: 400; margin: 0; text-wrap: balance; }
+h1 { font-size: 32px; line-height: 1.2; } h2 { font-size: 22px; line-height: 1.3; }
+.meta { font-size: 13px; color: var(--text-2); border-bottom: 1px solid var(--line); padding: 12px 0; }
+.ask { font-size: 16px; margin: 8px 0 20px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); padding: 20px; min-width: 0; }
+.num { font-size: 40px; font-weight: 500; line-height: 1; font-variant-numeric: tabular-nums; }
+.pill { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 13px; font-weight: 500; }
+.good { color: var(--good); background: var(--good-bg); } .bad { color: var(--bad); background: var(--bad-bg); } .watch { color: var(--watch); background: var(--watch-bg); }
+button { font: 500 16px var(--sans); border-radius: 10px; padding: 10px 16px; cursor: pointer; background: var(--card); color: var(--text); border: 1px solid var(--line); }
+button.main { background: var(--clay-strong); color: #fff; border: 0; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--clay); outline-offset: 2px; }
+input, select, textarea { font: 16px var(--sans); background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; box-sizing: border-box; width: 100%; }
+input[type=range] { padding: 0; border: 0; accent-color: var(--clay-strong); }
+
+.grid { display: grid; grid-template-columns: 320px 1fr; gap: 16px; align-items: start; }
+@media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+.form { display: grid; gap: 16px; }
+label { display: grid; gap: 6px; font-size: 13px; color: var(--text-2); }
+.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.seg button { padding: 10px 8px; font-size: 13px; }
+.seg button[aria-pressed="true"] { background: var(--clay-strong); color: #fff; border-color: transparent; }
+.row2 { display: flex; gap: 10px; align-items: center; }
+.row2 input[type=number] { width: 84px; flex: none; }
+.err { font-size: 13px; color: var(--bad); }
+
+.result { display: grid; gap: 20px; }
+.top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; align-items: flex-end; }
+.lbl { font-size: 13px; color: var(--text-2); margin-bottom: 6px; }
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+@media (max-width: 520px) { .tiles { grid-template-columns: 1fr; } }
+.tile { background: var(--soft); border-radius: 10px; padding: 12px 14px; }
+.tile b { font-size: 22px; font-weight: 500; font-variant-numeric: tabular-nums; }
+
+.bars { display: grid; gap: 8px; }
+.bar { display: grid; grid-template-columns: 150px 1fr 96px; gap: 10px; align-items: center; font-size: 13px; }
+.bar .track { height: 14px; position: relative; }
+.bar .fill { position: absolute; top: 0; bottom: 0; border-radius: 4px; background: var(--bar); }
+.bar.final .fill { background: var(--clay); }
+.bar.minus .fill { background: var(--bad-bg); }
+.bar .v { text-align: right; font-variant-numeric: tabular-nums; }
+@media (max-width: 520px) { .bar { grid-template-columns: 110px 1fr 80px; } }
+
+.mail { display: grid; gap: 12px; margin-top: 16px; }
+.mail-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+textarea { min-height: 230px; resize: vertical; line-height: 1.5; font-size: 16px; }
+.rules { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 16px; }
+@media (max-width: 760px) { .rules { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 420px) { .rules { grid-template-columns: 1fr; } }
+.rules .card { padding: 14px 16px; font-size: 13px; color: var(--text-2); }
+.rules h3 { margin: 0 0 6px; font: 500 13px var(--sans); color: var(--text); }
+.rules b { color: var(--text); }
+</style>
+
+<div class="wrap">
+  <div class="meta">Deal pricer · Team plan · From Alex to the sales team · November 2026 · Use on every call</div>
+  <h1 style="margin-top:16px">Price any Team deal in 10 seconds</h1>
+  <p class="ask"><b>Get Sam's OK</b> before you send any quote with 10 to 20% extra discount. Over 20% is a no.</p>
+
+  <div class="grid">
+    <div class="card form">
+      <label for="client">Client company
+        <input id="client" type="text" value="Acme Corp">
+      </label>
+      <label for="contact">Client first name
+        <input id="contact" type="text" value="Jordan">
+      </label>
+      <label for="seats">Seats (5 minimum)
+        <input id="seats" type="number" min="1" step="1" value="60" inputmode="numeric">
+      </label>
+      <div class="err" id="seatErr" hidden="">Minimum is 5 seats.</div>
+      <div>
+        <div class="lbl">Billing</div>
+        <div class="seg" role="group" aria-label="Billing">
+          <button id="bAnnual" type="button" aria-pressed="true">Annual · $690/seat/yr</button>
+          <button id="bMonthly" type="button" aria-pressed="false">Monthly · $69/seat/mo</button>
+        </div>
+      </div>
+      <label for="extraN">Extra discount from you (%)
+        <div class="row2">
+          <input id="extra" type="range" min="0" max="30" step="0.5" value="5" aria-label="Extra discount slider">
+          <input id="extraN" type="number" min="0" max="100" step="0.5" value="5">
+        </div>
+      </label>
+    </div>
+
+    <div class="card result">
+      <div class="top">
+        <div>
+          <div class="lbl" id="yearLbl">Per year, billed annually</div>
+          <div class="num" id="perYear">$35,397</div>
+        </div>
+        <span class="pill good" id="approval">No approval needed</span>
+      </div>
+      <div class="tiles">
+        <div class="tile"><div class="lbl">Per month</div><b id="perMonth">$2,949.75</b></div>
+        <div class="tile"><div class="lbl">Per seat per month</div><b id="perSeat">$49.16</b></div>
+        <div class="tile"><div class="lbl">Onboarding (one-time)</div><b id="onb">$1,500</b></div>
+      </div>
+      <div>
+        <h2 style="margin-bottom:12px">How we got to the first-year total</h2>
+        <div class="bars" id="bars"><div class="bar "><span>List price</span><div class="track"><div class="fill" style="left:0%;width:96.5034965034965%"></div></div><span class="v">$41,400</span></div><div class="bar minus"><span>Volume 10% off</span><div class="track"><div class="fill" style="left:86.85314685314685%;width:9.65034965034965%"></div></div><span class="v">-$4,140</span></div><div class="bar minus"><span>Extra 5% off</span><div class="track"><div class="fill" style="left:82.51048951048952%;width:4.3426573426573425%"></div></div><span class="v">-$1,863</span></div><div class="bar "><span>Onboarding</span><div class="track"><div class="fill" style="left:82.51048951048952%;width:3.4965034965034967%"></div></div><span class="v">+$1,500</span></div><div class="bar final"><span>First-year total</span><div class="track"><div class="fill" style="left:0%;width:86.006993006993%"></div></div><span class="v">$36,897</span></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card mail">
+    <div class="mail-head">
+      <h2>Email to the client</h2>
+      <button class="main" id="copy" type="button">Copy email</button>
+    </div>
+    <textarea id="email" aria-label="Email to the client"></textarea>
+  </div>
+
+  <div class="rules">
+    <div class="card"><h3>Price</h3><b>$69</b> per seat per month. Annual: <b>pay 10 months, get 12</b> ($690/seat/yr). <b>5 seats</b> minimum.</div>
+    <div class="card"><h3>Volume discount (automatic)</h3><b>50+ seats:</b> 10% off. <b>200+ seats:</b> 15% off.</div>
+    <div class="card"><h3>Your extra discount</h3><b>Up to 10%:</b> your call. <b>10 to 20%:</b> Sam approves. <b>Over 20%:</b> not allowed.</div>
+    <div class="card"><h3>Onboarding and validity</h3><b>$1,500</b> one-time, <b>free at 100+ seats</b>. Quotes valid <b>30 days</b>.</div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var annual = true;
+  var money = function (n, cents) {
+    return '$' + n.toLocaleString('en-US', { minimumFractionDigits: cents ? 2 : 0, maximumFractionDigits: cents ? 2 : 0 });
+  };
+  var smart = function (n) { return money(n, Math.round(n * 100) % 100 !== 0); };
+  var pct = function (n) { return (Math.round(n * 10) / 10) + '%'; };
+
+  function price(seats, isAnnual, extra) {
+    var list = isAnnual ? seats * 690 : seats * 69 * 12;          // per year, before discounts
+    var vol = seats >= 200 ? 15 : seats >= 50 ? 10 : 0;
+    var afterVol = list * (1 - vol / 100);
+    var perYear = afterVol * (1 - extra / 100);                     // extra applies on top of volume
+    perYear = Math.round(perYear * 100) / 100;
+    var onboarding = seats >= 100 ? 0 : 1500;
+    var approval = extra > 20 ? 'no' : extra > 10 ? 'sam' : 'ok';
+    return { list: list, vol: vol, volOff: list - afterVol, extraOff: afterVol - perYear,
+      perYear: perYear, perMonth: perYear / 12, perSeat: perYear / 12 / seats,
+      onboarding: onboarding, firstYear: perYear + onboarding, approval: approval };
+  }
+
+  function bar(label, value, from, to, max, cls) {
+    var left = (Math.min(from, to) / max * 100), width = Math.abs(to - from) / max * 100;
+    return '<div class="bar ' + (cls || '') + '"><span>' + label + '</span><div class="track"><div class="fill" style="left:' +
+      left + '%;width:' + Math.max(width, 0.5) + '%"></div></div><span class="v">' + value + '</span></div>';
+  }
+
+  function render() {
+    var seats = Math.floor(Number($('seats').value) || 0);
+    var extra = Math.max(0, Number($('extraN').value) || 0);
+    var tooFew = seats < 5;
+    $('seatErr').hidden = !tooFew;
+    if (tooFew) seats = 5;
+    var p = price(seats, annual, extra);
+
+    $('yearLbl').textContent = annual ? 'Per year, billed annually' : 'Per year, billed monthly';
+    $('perYear').textContent = smart(p.perYear);
+    $('perMonth').textContent = smart(p.perMonth);
+    $('perSeat').textContent = money(p.perSeat, true);
+    $('onb').textContent = p.onboarding ? money(1500) : 'Free';
+
+    var a = $('approval');
+    a.className = 'pill ' + (p.approval === 'ok' ? 'good' : p.approval === 'sam' ? 'watch' : 'bad');
+    a.textContent = p.approval === 'ok' ? 'No approval needed' : p.approval === 'sam' ? 'Needs Sam\'s approval' : 'Not allowed: max 20% extra';
+
+    var max = p.list + p.onboarding, rows = '';
+    rows += bar('List price', smart(p.list), 0, p.list, max);
+    if (p.vol) rows += bar('Volume ' + p.vol + '% off', '-' + smart(p.volOff), p.list - p.volOff, p.list, max, 'minus');
+    if (extra) rows += bar('Extra ' + pct(extra) + ' off', '-' + smart(p.extraOff), p.perYear, p.perYear + p.extraOff, max, 'minus');
+    rows += bar('Onboarding', p.onboarding ? '+' + money(1500) : 'Free', p.perYear, p.perYear + p.onboarding, max);
+    rows += bar('First-year total', smart(p.firstYear), 0, p.firstYear, max, 'final');
+    $('bars').innerHTML = rows;
+
+    var valid = new Date(); valid.setDate(valid.getDate() + 30);
+    var validStr = valid.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+    var disc = [];
+    if (p.vol) disc.push('a ' + p.vol + '% volume discount');
+    if (extra) disc.push('an extra ' + pct(extra) + ' discount');
+    var name = $('contact').value.trim(), client = $('client').value.trim() || 'your team';
+    var lines = [
+      'Hi ' + (name || 'there') + ',', '',
+      'Thanks for your time today. Here is the quote for ' + client + ':', '',
+      '- Plan: Team, billed ' + (annual ? 'annually' : 'monthly'),
+      '- Seats: ' + seats,
+      annual ? '- Price: ' + smart(p.perYear) + ' per year (' + money(p.perSeat, true) + ' per seat per month)'
+             : '- Price: ' + smart(p.perMonth) + ' per month (' + money(p.perSeat, true) + ' per seat per month)',
+      '- Onboarding: ' + (p.onboarding ? money(1500) + ' one-time' : 'included'),
+      '- First-year total: ' + smart(p.firstYear), ''
+    ];
+    if (disc.length) lines.push('This price includes ' + disc.join(' and ') + '.');
+    lines.push('This quote is valid until ' + validStr + '.', '', 'Happy to answer any questions.');
+    $('email').value = lines.join('\n');
+  }
+
+  $('bAnnual').onclick = function () { annual = true; $('bAnnual').setAttribute('aria-pressed', 'true'); $('bMonthly').setAttribute('aria-pressed', 'false'); render(); };
+  $('bMonthly').onclick = function () { annual = false; $('bMonthly').setAttribute('aria-pressed', 'true'); $('bAnnual').setAttribute('aria-pressed', 'false'); render(); };
+  $('extra').oninput = function () { $('extraN').value = this.value; render(); };
+  $('extraN').oninput = function () { $('extra').value = Math.min(30, Number(this.value) || 0); render(); };
+  ['seats', 'client', 'contact'].forEach(function (id) { $(id).oninput = render; });
+
+  $('copy').onclick = function () {
+    var btn = this, t = $('email');
+    var done = function () { btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = 'Copy email'; }, 1500); };
+    var fallback = function () { t.focus(); t.select(); btn.textContent = 'Selected: press Ctrl/Cmd+C'; setTimeout(function () { btn.textContent = 'Copy email'; }, 2500); };
+    try { navigator.clipboard.writeText(t.value).then(done, fallback); } catch (e) { fallback(); }
+  };
+  render();
+})();
+</script>
+
+</body></html>

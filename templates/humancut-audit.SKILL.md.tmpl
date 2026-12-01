@@ -1,0 +1,35 @@
+---
+name: humancut-audit
+description: |
+  Audit prose, social posts, replies, and regulated copy for AI slop without rewriting unless asked.
+  Use when checking a draft, LinkedIn/X post, or thread reply against the {{PATTERN_COUNT}}-pattern catalog.
+license: MIT
+metadata:
+  version: "{{VERSION}}"
+---
+
+# Humancut Audit: non-destructive slop detector
+
+Check a draft against the {{PATTERN_COUNT}}-pattern `humancut` catalog and report every real tell with its ID, exact text, and a brief fix.
+
+## Rules
+
+1. **Run `humancut lint` or `humancut score` first when available.** Use `humancut lint --profile <prose|social|reply|regulated> <file>` for instant mechanical hits, or `humancut score <before> <after>` to report transparent recommended-change counts before and after an edit.
+2. **Do not rewrite unless asked.** Report findings cleanly so the writer stays in control.
+3. **Do not invent a fake AI percentage.** Never guess whether an AI or human wrote the draft. (The `0–100` `humancut score` measures deterministic pattern hygiene, never AI probability.)
+4. **Weight by strength.** One **strong** tell (`ST-01`–`ST-05`, `CH-01`–`CH-04`, `SO-01`–`SO-03`) is worth flagging. Treat an isolated **weak** word (`VO-01`–`VO-02`, `RY-03`) as minor; flag clusters where multiple weak tells appear in the same paragraph.
+5. **Respect quotes, code, and voice.** Ignore watched phrases inside code blocks, URLs, blockquotes, or titles.
+
+## Output format
+
+For each finding, return one concise line:
+
+`[ID] Pattern Name (strength) — "exact quoted text" — Fix: brief concrete rewrite`
+
+Group findings by **Strong (fix first)** and **Medium / Cluster (tighten)**. If the draft is clean, say so in one line.
+
+## Audit-specific patterns (Social, Imagery, Substance)
+
+{{AUDIT_PATTERNS}}
+
+For the complete {{PATTERN_COUNT}}-pattern catalog, see `references/patterns.md`.

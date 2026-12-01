@@ -1,0 +1,24 @@
+name: New tell
+description: A sign of AI writing or artifact slop that no current pattern catches.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: before
+    attributes:
+      label: Example
+      description: Real text or HTML showing the tell. Remove anything private.
+    validations:
+      required: true
+  - type: textarea
+    id: after
+    attributes:
+      label: How a person would write or build it
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why no current pattern covers it
+      description: Name the closest existing pattern ID (e.g. ST-01, UI-04) and explain why it misses this.
+    validations:
+      required: true

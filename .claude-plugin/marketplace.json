@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "humancut",
+  "owner": {
+    "name": "bhubbard",
+    "url": "https://github.com/bhubbard"
+  },
+  "description": "Install Humancut as a Claude plugin.",
+  "plugins": [
+    {
+      "name": "humancut",
+      "source": "./",
+      "version": "1.0.0",
+      "description": "Rewrite AI-sounding text so it reads like the writer, audit drafts for slop, and build scannable HTML pages.",
+      "license": "MIT",
+      "keywords": ["writing", "editing", "humanize", "anti-slop", "artifacts"]
+    }
+  ]
+}

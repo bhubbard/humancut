@@ -1,0 +1,247 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Support Cheat Sheet</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: one-screen reference. Header, volume bar + tone rule, search, 4 topic cards in 2 columns (billing tall on the left). */
+:root {
+  --bg: #fff; --soft: #f9f9f9; --card: #fff;
+  --text: rgba(0,0,0,.9); --text-2: rgba(0,0,0,.6); --text-3: rgba(0,0,0,.47);
+  --line: rgba(0,0,0,.12); --shadow: 0 4px 20px rgba(0,0,0,.075);
+  --clay: #d97757; --clay-strong: #c6613f; --gray-bar: rgba(0,0,0,.14);
+  --good: #006c10; --good-bg: rgba(16,161,34,.14);
+  --bad: #a42528; --bad-bg: rgba(220,60,61,.12);
+  --watch: #794c02; --watch-bg: rgba(251,179,21,.16);
+  --serif: Georgia, "Times New Roman", serif;
+  --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #151515; --soft: #0b0b0b; --card: #1f1f1f;
+  --text: rgba(255,255,255,.93); --text-2: rgba(255,255,255,.57); --text-3: rgba(255,255,255,.4);
+  --line: rgba(255,255,255,.12); --shadow: none; --gray-bar: rgba(255,255,255,.18);
+  --good: #53c556; --bad: #f17778; --watch: #e49c06; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #151515; --soft: #0b0b0b; --card: #1f1f1f;
+  --text: rgba(255,255,255,.93); --text-2: rgba(255,255,255,.57); --text-3: rgba(255,255,255,.4);
+  --line: rgba(255,255,255,.12); --shadow: none; --gray-bar: rgba(255,255,255,.18);
+  --good: #53c556; --bad: #f17778; --watch: #e49c06; color-scheme: dark; }
+
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.55 var(--sans); }
+.wrap { max-width: 1120px; margin: 0 auto; padding-block: 0 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2 { font-family: var(--serif); font-weight: 400; margin: 0; text-wrap: balance; }
+h1 { font-size: 32px; line-height: 1.2; } h2 { font-size: 22px; line-height: 1.3; }
+.meta { font-size: 13px; color: var(--text-2); border-bottom: 1px solid var(--line); padding: 12px 0; margin-bottom: 20px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); padding: 20px; min-width: 0; }
+b { font-weight: 600; }
+
+.top { display: grid; grid-template-columns: 1.6fr 1fr; gap: 16px; margin: 20px 0 16px; }
+.lbl { font-size: 13px; color: var(--text-2); margin-bottom: 10px; }
+.stack { display: flex; height: 28px; border-radius: 8px; overflow: hidden; gap: 2px; }
+.stack div { background: var(--gray-bar); }
+.stack .hot { background: var(--clay); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 10px; font-size: 13px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.legend b { color: var(--text); }
+.tone p { margin: 0; }
+.tone .no { color: var(--bad); }
+
+.search { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+.search input { flex: 1; min-width: 0; font: 16px var(--sans); background: var(--card); color: var(--text);
+  border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.search input:focus { outline: 2px solid var(--clay); outline-offset: 1px; }
+.search kbd { font: 13px var(--sans); color: var(--text-3); border: 1px solid var(--line); border-radius: 6px; padding: 1px 7px; }
+
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+.col { display: grid; gap: 16px; min-width: 0; }
+.head { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+.head svg { width: 22px; height: 22px; flex: none; stroke: var(--clay); fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.head h2 { flex: 1; }
+.head .tot { font-size: 13px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+
+.item { padding: 12px 0; border-top: 1px solid var(--line); }
+.item:first-of-type { border-top: 0; }
+.row { display: flex; align-items: baseline; gap: 10px; }
+.q { font-weight: 600; flex: 1; }
+.n { font-size: 13px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.path { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 6px 0 4px; font-size: 13px; }
+.path span { background: var(--soft); border: 1px solid var(--line); border-radius: 6px; padding: 1px 8px; }
+.path i { font-style: normal; color: var(--text-3); }
+.path .who { background: var(--watch-bg); border-color: transparent; color: var(--watch); font-weight: 500; }
+.a { margin: 0; font-size: 16px; color: var(--text-2); }
+.a b { color: var(--text); }
+.warn { margin-top: 6px; display: flex; gap: 8px; align-items: flex-start; font-size: 16px; color: var(--bad);
+  background: var(--bad-bg); border-radius: 8px; padding: 6px 10px; }
+.warn svg { width: 16px; height: 16px; flex: none; margin-top: 3px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; }
+.warn b { color: var(--bad); }
+.empty { color: var(--text-2); font-size: 16px; padding: 20px 0; }
+
+@media (max-width: 760px) {
+  .top, .grid { grid-template-columns: 1fr; }
+  h1 { font-size: 22px; }
+}
+@media (prefers-reduced-motion: no-preference) { .item { transition: opacity .12s; } }
+</style>
+
+<div class="wrap">
+  <div class="meta">Support cheat sheet · From Alex to the 6 support agents · Based on October 2026 tickets · Keep it open</div>
+
+  <h1>The 12 questions behind 1,952 tickets last month, with the answer and where to click</h1>
+
+  <div class="top">
+    <div class="card">
+      <div class="lbl">Tickets by topic, October 2026</div>
+      <div class="stack" role="img" aria-label="Billing 920, Account 587, Team and data 325, Technical 120">
+        <div class="hot" style="flex:920"></div><div style="flex:587"></div><div style="flex:325"></div><div style="flex:120"></div>
+      </div>
+      <div class="legend">
+        <span><b>Billing 920</b> · 47%</span>
+        <span><b>Account 587</b> · 30%</span>
+        <span><b>Team and data 325</b> · 17%</span>
+        <span><b>Technical 120</b> · 6%</span>
+      </div>
+    </div>
+    <div class="card tone">
+      <div class="lbl">How every reply sounds</div>
+      <p><b>Short, friendly, first name.</b></p>
+      <p class="no">Never write "we apologize for the inconvenience".</p>
+    </div>
+  </div>
+
+  <div class="search">
+    <input id="q" type="search" placeholder="Type a word: refund, invoice, 2FA, sync…" aria-label="Filter questions" autocomplete="off">
+    <kbd>/</kbd>
+  </div>
+
+  <div class="grid" id="grid">
+    <div class="col">
+      <section class="card" data-group="">
+        <div class="head">
+          <svg viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2"></rect><path d="M3 10h18M7 15h3"></path></svg>
+          <h2>Billing and plans</h2><span class="tot">920 tickets</span>
+        </div>
+
+        <div class="item" data-k="change plan upgrade downgrade billing">
+          <div class="row"><span class="q">Change plan</span><span class="n">288</span></div>
+          <div class="path"><span>Settings</span><i>›</i><span>Billing</span><i>›</i><span>Change plan</span></div>
+          <p class="a">Upgrade is <b>instant</b>. Downgrade starts on the <b>next billing date</b>.</p>
+        </div>
+
+        <div class="item" data-k="invoice receipt pdf download billing">
+          <div class="row"><span class="q">Invoice or receipt</span><span class="n">251</span></div>
+          <div class="path"><span>Settings</span><i>›</i><span>Billing</span><i>›</i><span>Invoices</span><i>›</i><span>Download PDF</span></div>
+        </div>
+
+        <div class="item" data-k="cancel cancellation annual churn billing">
+          <div class="row"><span class="q">Cancel</span><span class="n">176</span></div>
+          <div class="path"><span>Settings</span><i>›</i><span>Billing</span><i>›</i><span>Cancel plan</span></div>
+          <p class="a">First <b>offer the annual plan</b> (2 months free). Data is kept <b>90 days</b>.</p>
+        </div>
+
+        <div class="item" data-k="refund money back charge dana escalate">
+          <div class="row"><span class="q">Refund</span><span class="n">141</span></div>
+          <p class="a">Only within <b>14 days</b> of a charge. You can approve up to <b>$100</b>.</p>
+          <div class="warn"><svg viewBox="0 0 24 24"><path d="M12 8v5M12 16.5v.5"></path><circle cx="12" cy="12" r="9"></circle></svg><span>Over $100: <b>escalate to Dana</b>.</span></div>
+        </div>
+
+        <div class="item" data-k="price increase 59 69 grandfathering annual billing">
+          <div class="row"><span class="q">Price increase</span><span class="n">64</span></div>
+          <p class="a">Went <b>$59 → $69</b> on Aug 1 for everyone. Offer <b>annual</b> (2 months free).</p>
+          <div class="warn"><svg viewBox="0 0 24 24"><path d="M12 8v5M12 16.5v.5"></path><circle cx="12" cy="12" r="9"></circle></svg><span><b>No grandfathering</b>, for anyone.</span></div>
+        </div>
+      </section>
+    </div>
+
+    <div class="col">
+      <section class="card" data-group="">
+        <div class="head">
+          <svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"></rect><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"></path></svg>
+          <h2>Account and login</h2><span class="tot">587 tickets</span>
+        </div>
+
+        <div class="item" data-k="reset password forgot login">
+          <div class="row"><span class="q">Reset password</span><span class="n">412</span></div>
+          <div class="path"><span>Login page</span><i>›</i><span>Forgot password</span></div>
+          <p class="a">The link expires in <b>1 hour</b>.</p>
+        </div>
+
+        <div class="item" data-k="change email address account verify admin">
+          <div class="row"><span class="q">Change email on account</span><span class="n">98</span></div>
+          <div class="path"><span class="who">You do it</span><span>Admin</span><i>›</i><span>Users</span><i>›</i><span>Edit</span></div>
+          <p class="a">Customers can't. First verify with a <b>code sent to the old email</b>.</p>
+        </div>
+
+        <div class="item" data-k="2fa lost phone two factor security mfa">
+          <div class="row"><span class="q">Lost phone for 2FA</span><span class="n">77</span></div>
+          <p class="a">Escalate to <b>security@</b>.</p>
+          <div class="warn"><svg viewBox="0 0 24 24"><path d="M12 8v5M12 16.5v.5"></path><circle cx="12" cy="12" r="9"></circle></svg><span><b>Never disable 2FA</b> ourselves.</span></div>
+        </div>
+      </section>
+
+      <section class="card" data-group="">
+        <div class="head">
+          <svg viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.2"></circle><path d="M3.5 19.5c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"></path><circle cx="17" cy="9.5" r="2.4"></circle><path d="M16 14.6c2.3 0 4 1.5 4.5 4.4"></path></svg>
+          <h2>Team and data</h2><span class="tot">325 tickets</span>
+        </div>
+
+        <div class="item" data-k="add teammate invite team user seat admin">
+          <div class="row"><span class="q">Add a teammate</span><span class="n">203</span></div>
+          <div class="path"><span>Settings</span><i>›</i><span>Team</span><i>›</i><span>Invite</span></div>
+          <p class="a">Only <b>admins</b> can invite.</p>
+        </div>
+
+        <div class="item" data-k="export data csv download">
+          <div class="row"><span class="q">Export data</span><span class="n">122</span></div>
+          <div class="path"><span>Settings</span><i>›</i><span>Data</span><i>›</i><span>Export CSV</span></div>
+          <p class="a">Big accounts: up to <b>1 hour</b>, then an email arrives.</p>
+        </div>
+      </section>
+
+      <section class="card" data-group="">
+        <div class="head">
+          <svg viewBox="0 0 24 24"><path d="M14.5 6.5a4 4 0 0 0-5.3 5.3L4 17l3 3 5.2-5.2a4 4 0 0 0 5.3-5.3l-2.4 2.4-2.6-.4-.4-2.6z"></path></svg>
+          <h2>Technical</h2><span class="tot">120 tickets</span>
+        </div>
+
+        <div class="item" data-k="integrations not syncing sync reconnect bug">
+          <div class="row"><span class="q">Integrations not syncing</span><span class="n">69</span></div>
+          <div class="path"><span>Settings</span><i>›</i><span>Integrations</span><i>›</i><span>Reconnect</span></div>
+          <p class="a">Still broken after <b>1 hour</b>: tag the ticket <b>sync-bug</b>.</p>
+        </div>
+
+        <div class="item" data-k="slow app performance loading status">
+          <div class="row"><span class="q">Slow app</span><span class="n">51</span></div>
+          <p class="a">Check <b>status.example.com</b> first. Then ask for their <b>browser and a screenshot</b>.</p>
+        </div>
+      </section>
+    </div>
+  </div>
+  <p class="empty" id="empty" hidden="">Nothing matches. Clear the search to see all 12.</p>
+</div>
+
+<script>
+(function () {
+  var input = document.getElementById('q');
+  var groups = document.querySelectorAll('[data-group]');
+  var empty = document.getElementById('empty');
+  function filter() {
+    var t = input.value.trim().toLowerCase();
+    var total = 0;
+    groups.forEach(function (g) {
+      var shown = 0;
+      g.querySelectorAll('.item').forEach(function (it) {
+        var hay = (it.dataset.k + ' ' + it.textContent).toLowerCase();
+        var ok = !t || hay.indexOf(t) !== -1;
+        it.hidden = !ok; if (ok) shown++;
+      });
+      g.hidden = shown === 0; total += shown;
+    });
+    empty.hidden = total !== 0;
+  }
+  input.addEventListener('input', filter);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === '/' && document.activeElement !== input) { e.preventDefault(); input.focus(); }
+    if (e.key === 'Escape' && document.activeElement === input) { input.value = ''; filter(); input.blur(); }
+  });
+})();
+</script>
+
+</body></html>

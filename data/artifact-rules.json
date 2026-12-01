@@ -1,0 +1,77 @@
+{
+  "name": "humancut-artifact-rules",
+  "version": "1.0.0",
+  "job_forms": [
+    {
+      "job": "Decide (memo, brief, proposal to a boss)",
+      "form": "A decision page",
+      "layout": "Ask and deadline on top. Options as side-by-side cards with the recommended option marked. Costs as bars. Risks as a short list."
+    },
+    {
+      "job": "Catch up (weekly or monthly update)",
+      "form": "A report",
+      "layout": "3 or 4 numbers that matter as tiles with comparison deltas in green or red. One main chart. Decisions needed as cards, then what happened."
+    },
+    {
+      "job": "Keep checking (tracker, dashboard)",
+      "form": "A dashboard",
+      "layout": "Number tiles on top. Each section in its own card. Status as colored pills. One chart per question."
+    },
+    {
+      "job": "Learn or follow steps (guide, process, onboarding)",
+      "form": "A step-by-step guide",
+      "layout": "All steps as a visual path on top. One step per screen with Back and Next, showing the screen/button and every rule, amount, and deadline."
+    },
+    {
+      "job": "Say yes (pitch, proposal, plan for a group)",
+      "form": "Slides",
+      "layout": "One idea per slide: one big visual (number, chart, before/after, diagram) and one sentence. Arrow keys and buttons. Last slide is the ask."
+    },
+    {
+      "job": "Use it (calculator, planner, checklist)",
+      "form": "A tool",
+      "layout": "Fits one screen. Inputs on the left, answer big on the right. Works on sample data from the first second."
+    },
+    {
+      "job": "Keep it (cheat sheet, reference)",
+      "form": "A one-page sheet",
+      "layout": "Cards grouped by topic, each with a line icon and header. Items are bold keyword + one short line. Warnings in red. Fits one screen."
+    }
+  ],
+  "budgets": {
+    "header_max_words": 15,
+    "first_screen_min_words": 50,
+    "first_screen_max_words": 120,
+    "max_sections": 4,
+    "max_items_per_card": 5,
+    "max_tables": 1,
+    "max_grid_columns": 6,
+    "max_top_numbers": 4,
+    "allowed_font_sizes_px": [40.0, 32.0, 22.0, 16.0, 13.0]
+  },
+  "style_kit": {
+    "default_theme": "Warm editorial (clay accent #d97757 / #c6613f, serif headings, sans body, light and dark mode)",
+    "brand_override": "Projects with an established brand may override --accent, --accent-strong, --serif, and --sans in :root while keeping the 5-size scale, 1-accent restraint, semantic good/bad/watch colors, zero gradients, and zero emoji.",
+    "allowed_sizes_note": "40px big numbers, 32px h1, 22px h2, 16px body, 13px labels and required disclosures."
+  },
+  "web_stack": [
+    "Vite",
+    "React",
+    "TypeScript",
+    "Tailwind CSS",
+    "shadcn/ui",
+    "Recharts (via shadcn chart)",
+    "Motion (respect prefers-reduced-motion)",
+    "lucide-react"
+  ],
+  "security": {
+    "soft_gate": "Passcode middleware with X-Robots-Tag: noindex keeps search engines and casual visitors out, but is NOT real security.",
+    "confidential": "For client data, case details, or financials, require Vercel Deployment Protection or Cloudflare Access."
+  },
+  "regulated_bilingual": [
+    "Keep required disclaimers, attorney-advertising notices, and license numbers visible in 13px text. Never cut them as clutter.",
+    "Zero unverifiable claims: no 'best', 'guaranteed', or outcome numbers unless supplied with a verifiable source shown on the page.",
+    "Bilingual pages must carry identical numbers, deadlines, disclosures, and ask, written natively in each language.",
+    "End every regulated deliverable with a compliance-review flag."
+  ]
+}

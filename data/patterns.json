@@ -1,0 +1,1378 @@
+{
+  "name": "humancut",
+  "version": "1.0.0",
+  "categories": [
+    {
+      "id": "staging",
+      "prefix": "ST",
+      "name": "Staging and contrasts",
+      "intro": "Sentences that stage importance, set up artificial contrasts, or deliver dramatic mic-drop lines instead of stating the point directly.",
+      "patterns": [
+        {
+          "id": "ST-01",
+          "name": "Not X, but Y",
+          "strength": "strong",
+          "scopes": ["prose", "social", "reply", "artifact"],
+          "description": "Rejecting a strawman X to inflate Y ('not X, but Y', 'not just X, but also Y', 'it's not X, it's Y', or split across two sentences).",
+          "bad": "It's not just a feature; it's a whole new way to collaborate.",
+          "better": "Two people can edit the same doc at once.",
+          "exceptions": ["Keep only when the negative half corrects a belief the reader actually holds, or when both halves carry new information."],
+          "sources": ["humanizer", "ai-slop-detector"],
+          "lint": {
+            "mode": "any_regex",
+            "regexes": [
+              "(?i)\\bit'?s not (?:just|only|merely|about)\\b[^.!?\\n]{2,80}[,;—-]\\s*(?:it'?s|but)\\b",
+              "(?i)\\bnot just\\b[^.!?\\n]{2,60},\\s*but also\\b",
+              "(?i)\\bthis does not mean\\b[^.!?\\n]{2,80}\\.\\s*it means\\b"
+            ]
+          }
+        },
+        {
+          "id": "ST-02",
+          "name": "One-line closers and mic-drop fragments",
+          "strength": "strong",
+          "scopes": ["prose", "social", "artifact"],
+          "description": "A standalone closing line or row of fragments that restates the point or asks the reader to pause ('Let that sink in.', 'Read that again.', 'That distinction matters.').",
+          "bad": "It's available today on every plan, completely free. Let that sink in.",
+          "better": "It's free on every plan.",
+          "exceptions": ["Keep a short closing sentence only when it introduces a concrete new fact or consequence."],
+          "sources": ["humanizer", "ai-slop-detector"],
+          "lint": {
+            "mode": "any_phrase",
+            "phrases": [
+              "let that sink in",
+              "read that again",
+              "that is the real win",
+              "that distinction matters",
+              "the future isn't coming. it's already here"
+            ]
+          }
+        },
+        {
+          "id": "ST-03",
+          "name": "Sayings that sound deep",
+          "strength": "strong",
+          "scopes": ["prose", "social", "artifact"],
+          "description": "An ordinary point dressed up as an aphorism or hidden truth ('at its core', 'what really matters', 'X is the language of Y').",
+          "bad": "At its core, what really matters is organizational readiness.",
+          "better": "Success depends on whether the team is ready to change its habits.",
+          "sources": ["humanizer", "ai-slop-detector"],
+          "lint": {
+            "mode": "any_phrase",
+            "phrases": [
+              "at its core",
+              "what really matters is",
+              "the real question is",
+              "the deeper issue is",
+              "the heart of the matter"
+            ]
+          }
+        },
+        {
+          "id": "ST-04",
+          "name": "Staged run-up before the point",
+          "strength": "strong",
+          "scopes": ["prose", "social", "reply", "artifact"],
+          "description": "Announcing the point or staging fake candor before stating a routine fact ('Let's dive in', 'Here's the thing', 'Honestly?', 'the hard part is').",
+          "bad": "Let's dive into how caching works. Here's what you need to know.",
+          "better": "Next.js caches data at three layers: request memoization, the data cache, and the router cache.",
+          "exceptions": ["Keep 'part' when referring to a literal component such as one part of a multipart upload."],
+          "sources": ["humanizer", "ai-slop-detector"],
+          "lint": {
+            "mode": "any_phrase",
+            "phrases": [
+              "let's dive in",
+              "let's dive into",
+              "here's what you need to know",
+              "without further ado",
+              "here's the thing",
+              "the truth is,",
+              "real talk:",
+              "let's break this down"
+            ]
+          }
+        },
+        {
+          "id": "ST-05",
+          "name": "Arguing with no one",
+          "strength": "strong",
+          "scopes": ["prose", "reply"],
+          "description": "Rejecting an imaginary objection or strawman alternative that appears nowhere else ('I'm not saying X', 'A tempting approach would be', 'To be clear').",
+          "bad": "I'm not arguing that docs don't matter, but the real issue is whether the agent uses them.",
+          "better": "The issue is whether the agent can use the instruction when it acts.",
+          "exceptions": ["Keep an objection when the text attributes it to a real source or answers a choice the reader would actually weigh."],
+          "sources": ["humanizer"],
+          "lint": {
+            "mode": "any_phrase",
+            "phrases": [
+              "i'm not saying",
+              "this is not to say",
+              "don't get me wrong,",
+              "a tempting approach would be",
+              "one might be tempted to"
+            ]
+          }
+        },
+        {
+          "id": "ST-06",
+          "name": "Rhetorical Q and A",
+          "strength": "medium",
+          "scopes": ["prose", "social"],
+          "description": "Asking a staged question only to answer it immediately ('So what does this mean?', 'Why does that matter?').",
+          "bad": "So what does that mean for your team? It means faster deploys.",
+          "better": "Your team gets faster deploys.",
+          "sources": ["ai-slop-detector"],
+          "lint": {
+            "mode": "any_phrase",
+            "phrases": [
+              "so what does this mean?",
+              "why does this matter?",
+              "the obvious question is:",
+              "the catch?"
+            ]
+          }
+        },
+        {
+          "id": "ST-07",
+          "name": "Colon reveal and faux insight",
+          "strength": "medium",
+          "scopes": ["prose", "social"],
+          "description": "A dramatic colon reveal or fake-breakthrough framing ('The result? Magic.', 'This is where it gets interesting.').",
+          "bad": "This is where it gets interesting: the cache missed every time.",
+          "better": "The cache missed every time.",
+          "sources": ["ai-slop-detector"],
+          "lint": {
+            "mode": "any_phrase",
+            "phrases": [
+              "this is where it gets interesting",
+              "the useful part is",
+              "the result?"
+            ]
+          }
+        },
+        {
+          "id": "ST-08",
+          "name": "Rhetorical self-correction",
+          "strength": "medium",
+          "scopes": ["prose", "social"],
+          "description": "Fake mid-sentence pause to appear spontaneous ('Wait—no, actually...', 'Well, sort of.').",
+          "bad": "We shipped fast—actually, faster than any sprint this year.",
+          "better": "We shipped faster than in any sprint this year.",
+          "sources": ["ai-slop-detector"]
+        },
+        {
+          "id": "ST-09",
+          "name": "X is just Y reduction",
+          "strength": "weak",
+          "scopes": ["prose", "social"],
+          "description": "Sweeping reductionist equations that flatten complex topics into a slogan ('Marketing is just psychology').",
+          "bad": "Software engineering is just managing state.",
+          "better": "Most bugs in this service come from shared mutable state.",
+          "sources": ["ai-slop-detector"]
+        },
+        {
+          "id": "ST-10",
+          "name": "Imagine a world",
+          "strength": "medium",
+          "scopes": ["prose", "social", "artifact"],
+          "description": "Opening a section by asking the reader to picture a hypothetical utopia ('Imagine a world where...', 'Picture this:').",
+          "bad": "Imagine a world where invoices approve themselves.",
+          "better": "Invoices under $500 now approve automatically.",
+          "sources": ["ai-slop-detector"],
+          "lint": {
+            "mode": "any_phrase",
+            "phrases": ["imagine a world where", "picture a world where"]
+          }
+        },
+        {
+          "id": "ST-11",
+          "name": "Negative listing",
+          "strength": "medium",
+          "scopes": ["prose", "social"],
+          "description": "Stacking short negated noun fragments before a reveal ('Not a X. Not a Y. A Z.').",
+          "bad": "Not a prompt. Not a wrapper. A complete operating system.",
+          "better": "A CLI that routes tasks to specialized subcommands.",
+          "sources": ["ai-slop-detector"],
+          "lint": {
+            "mode": "any_regex",
+            "regexes": ["(?i)\\bnot a [^.!\n]{1,30}\\.\\s*not a [^.!\n]{1,30}\\."]
+          }
+        },
+        {
+          "id": "ST-12",
+          "name": "Arbitrary \"one\"",
+          "strength": "weak",
+          "scopes": ["prose", "social"],
+          "description": "Putting 'one' before a noun for artificial focus when the number carries no meaning ('One tool changed everything').",
+          "bad": "One metric changed how we run support.",
+          "better": "Tracking first-response time cut backlog by 30%.",
+          "sources": ["ai-slop-detector"]
+        }
+      ]
+    },
+    {
+      "id": "rhythm",
+      "prefix": "RY",
+      "name": "Rhythm and structure",
+      "intro": "Mechanical sentence shapes, forced symmetry, and structural padding applied by rule instead of meaning.",
+      "patterns": [
+        {
+          "id": "RY-01",
+          "name": "Forced triads",
+          "strength": "medium",
+          "scopes": ["prose", "social", "artifact"],
+          "description": "Grouping ideas, adjectives, or parallel examples into threes to sound complete when the meaning needs two or four.",
+          "bad": "Attendees can expect innovation, inspiration, and industry insights.",
+          "better": "The event includes talks and panels, with time for networking between sessions.",
+          "exceptions": ["Keep three items when the facts genuinely have three parts."],
+          "sources": ["humanizer", "ai-slop-detector"]
+        },
+        {
+          "id": "RY-02",
+          "name": "Repeated sentence openings",
+          "strength": "medium",
+          "scopes": ["prose"],
+          "description": "Three or more consecutive sentences starting with the same subject or phrase ('It saves time. It saves money. It saves sanity.').",
+          "bad": "She noted the door. She noted the lock. She filed both away.",
+          "better": "She noted the door and its lock, then filed both away.",
+          "sources": ["humanizer", "ai-slop-detector"],
+          "lint": {
+            "mode": "builtin",
+            "builtin": "repeated_sentence_openings"
+          }
+        },
+        {
+          "id": "RY-03",
+          "name": "Dashes as the universal connector",
+          "strength": "weak",
+          "scopes": ["prose", "social"],
+          "description": "Remove em dashes (—), en dashes (–), and spaced double hyphens ( -- ) unless the writer's sample uses them; replace with periods, commas, colons, or parentheses, and leave dashes in code, paths, commands, and URLs untouched.",
+          "bad": "The new policy — announced without warning — affects thousands of workers.",
+          "better": "The new policy, announced without warning, affects thousands of workers.",
+          "exceptions": ["If the writer's sample uses dashes at a similar rate, preserve that voice (--allow-dashes). Leave dashes inside code, commands, paths, and URLs alone."],
+          "sources": ["humanizer", "ai-slop-detector"],
+          "lint": {
+            "mode": "builtin",
+            "builtin": "em_dash_overuse"
+          }
+        },
+        {
+          "id": "RY-04",
+          "name": "Stacked qualifiers and hedges",
+          "strength": "weak",
+          "scopes": ["prose", "reply"],
+          "description": "Piling hedges onto one claim ('could potentially possibly be argued') until nothing stands.",
+          "bad": "It could potentially possibly be argued that the policy might affect outcomes.",
+          "better": "The policy may affect outcomes.",
+          "exceptions": ["Keep legal, medical, and safety scope qualifiers."],
+          "sources": ["humanizer", "ai-slop-detector"],
+          "lint": {
+            "mode": "any_phrase",
+            "phrases": [
+              "could potentially",
+              "might arguably",
+              "it could be argued",
+              "possibly be argued"
+            ]
+          }
+        },
+        {
+          "id": "RY-05",
+          "name": "Predicate hyphenated pairs",
+          "strength": "weak",
+          "scopes": ["prose"],
+          "description": "Keeping hyphens on compound modifiers after the noun ('the report is high-quality, the process is well-documented').",
+          "bad": "The report is high-quality and the plan is long-term.",
+          "better": "The report is high quality and the plan is long term.",
+          "exceptions": ["Keep hyphens before a noun ('a high-quality report') and in dictionary-hyphenated words like 'third-party'."],
+          "sources": ["humanizer"],
+          "lint": {
+            "mode": "any_regex",
+            "regexes": [
+              "(?i)\\b(?:is|are|was|were|stays|remains)\\s+(?:high-quality|well-documented|long-term|short-term|real-time|client-facing)\\b"
+            ]
+          }
+        },
+        {
+          "id": "RY-06",
+          "name": "Passive voice and missing subjects",
+          "strength": "weak",
+          "scopes": ["prose", "artifact"],
+          "description": "Dropping the actor or writing telegram fragments ('No configuration file needed. Results are preserved.').",
+          "bad": "No configuration file needed. The results are preserved automatically.",
+          "better": "You do not need a configuration file. The system preserves the results automatically.",
+          "sources": ["humanizer"]
+        },
+        {
+          "id": "RY-07",
+          "name": "One-line paragraph stacks and fragment drumbeats",
+          "strength": "medium",
+          "scopes": ["prose", "social"],
+          "description": "Breaking normal prose into single-sentence lines or choppy noun fragments ('Code. Content. Customers.').",
+          "bad": "Code. Content. Customers. Every single day.",
+          "better": "I write code, publish updates, and talk to customers every day.",
+          "sources": ["ai-slop-detector", "humanizer"]
+        },
+        {
+          "id": "RY-08",
+          "name": "Synonym cycling",
+          "strength": "weak",
+          "scopes": ["prose"],
+          "description": "Swapping nouns every sentence ('the platform... the tool... the solution... the system') to avoid repeating a clear name.",
+          "bad": "The platform stores logs. The solution indexes them. The tool alerts your team.",
+          "better": "The log service stores, indexes, and alerts on errors.",
+          "sources": ["ai-slop-detector"]
+        },
+        {
+          "id": "RY-09",
+          "name": "List dumps and bullets for everything",
+          "strength": "medium",
+          "scopes": ["prose", "artifact"],
+          "description": "Exhaustive comma-separated inventories or turning two plain sentences into a bullet list.",
+          "bad": "Built for sales, marketing, support, ops, finance, hiring, legal, and product.",
+          "better": "Built for sales and support teams.",
+          "sources": ["ai-slop-detector", "grenade"]
+        },
+        {
+          "id": "RY-10",
+          "name": "Headings on tiny sections",
+          "strength": "medium",
+          "scopes": ["prose", "artifact"],
+          "description": "Placing an H2/H3 header over one or two short sentences.",
+          "bad": "## Why it matters\\nCaching cuts latency in half.",
+          "better": "Fold that sentence into the section above.",
+          "sources": ["ai-slop-detector"]
+        },
+        {
+          "id": "RY-11",
+          "name": "Recap endings and challenges-outlook closers",
+          "strength": "strong",
+          "scopes": ["prose", "artifact"],
+          "description": "Formulaic wrap-ups ('To recap, we covered...', 'Despite these challenges, the future looks bright').",
+          "bad": "Despite these challenges, the company continues to thrive and the future looks bright.",
+          "better": "End on the last concrete fact or next action.",
+          "sources": ["ai-slop-detector", "humanizer"],
+          "lint": {
+            "mode": "any_phrase",
+            "phrases": [
+              "despite these challenges",
+              "the future looks bright",
+              "exciting times lie ahead",
+              "in conclusion,",
+              "to sum up,"
+            ]
+          }
+        },
+        {
+          "id": "RY-12",
+          "name": "Over-structured short answers",
+          "strength": "medium",
+          "scopes": ["prose", "reply"],
+          "description": "Splitting a three-sentence answer into Overview, Key Points, and Conclusion.",
+          "bad": "## Overview\\nYes.\\n## Key Points\\n- Works on Mac.",
+          "better": "Yes, it runs natively on macOS.",
+          "sources": ["ai-slop-detector", "grenade"]
+        },
+        {
+          "id": "RY-13",
+          "name": "Identical sentence shapes and from-X-to-Y ranges",
+          "strength": "weak",
+          "scopes": ["prose"],
+          "description": "Every sentence having the exact same cadence or padding with 'From startups to Fortune 500s'.",
+          "bad": "From solo founders to global enterprises, teams rely on our workflow.",
+          "better": "Both independent consultants and 500-person support teams use the tool.",
+          "sources": ["ai-slop-detector"],
+          "lint": {
+            "mode": "any_phrase",
+            "phrases": ["from startups to", "whether you're a"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "vocabulary",
+      "prefix": "VO",
+      "name": "Vocabulary and stock phrases",
+      "intro": "Overused AI words and filler phrases. One word in isolation can be normal; a cluster in one paragraph is a tell.",
+      "patterns": [
+        {
+          "id": "VO-01",
+          "name": "Delve and tapestry cluster",
+          "strength": "weak",
+          "scopes": ["prose", "social", "artifact"],
+          "description": "High-frequency LLM words: delve, tapestry, landscape (abstract), realm, ecosystem, testament, beacon, interplay, intricate, multifaceted, meticulous.",
+          "bad": "Let's delve into the intricate tapestry of this evolving digital landscape.",
+          "better": "Here is how search rankings changed this year.",
+          "exceptions": ["One word alone is weak; act when 2+ appear in the same paragraph."],
+          "sources": ["humanizer", "ai-slop-detector"],
+          "lint": {
+            "mode": "cluster_phrases",
+            "min_per_paragraph": 2,
+            "phrases": [
+              "delve",
+              "tapestry",
+              "testament",
+              "beacon",
+              "intricate",
+              "multifaceted",
+              "meticulous",
+              "meticulously",
+              "interplay",
+              "evolving landscape",
+              "digital landscape"
+            ]
+          }
+        },
+        {
+          "id": "VO-02",
+          "name": "Pivotal and showcase cluster",
+          "strength": "weak",
+          "scopes": ["prose", "social", "artifact"],
+          "description": "Inflated verbs and adjectives: pivotal, crucial, showcase, foster, cultivate, leverage, utilize, elevate, enhance, seamless, robust, vibrant, embark, resonate.",
+          "bad": "We leverage robust AI to foster seamless collaboration and elevate outcomes.",
+          "better": "The app syncs edits across browsers in under 50 ms.",
+          "exceptions": ["Keep technical uses of 'robust' or 'gate'. Act when 2+ appear in one paragraph."],
+          "sources": ["humanizer", "ai-slop-detector"],
+          "lint": {
+            "mode": "cluster_phrases",
+            "min_per_paragraph": 2,
+            "phrases": [
+              "pivotal",
+              "crucial",
+              "showcase",
+              "showcasing",
+              "foster",
+              "cultivate",
+              "leverage",
+              "utilize",
+              "elevate",
+              "enhance",
+              "seamless",
+              "seamlessly",
+              "vibrant",
+              "embark",
+              "resonate"
+            ]
+          }
+        },
+        {
+          "id": "VO-03",
+          "name": "Game changer and era clichés",
+          "strength": "medium",
+          "scopes": ["prose", "social", "artifact"],
+          "description": "Hype nouns and epoch framing: game changer, paradigm shift, new era, dawn of, golden age, quietly.",
+          "bad": "This release is a total game changer that ushers in a new era of productivity.",
+          "better": "This release cuts build times from 4 minutes to 18 seconds.",
+          "sources": ["ai-slop-detector", "humanizer"],
+          "lint": {
+            "mode": "any_phrase",
+            "phrases": [
+              "game changer",
+              "game-changer",
+              "paradigm shift",
+              "new era of",
+              "dawn of a new"
+            ]
+          }
+        },
+        {
+          "id": "VO-04",
+          "name": "Transition adverbs and empty intensifiers",
+          "strength": "weak",
+          "scopes": ["prose"],
+          "description": "Stiff connectors (moreover, furthermore, additionally, consequently) and empty intensifiers (deeply, truly, fundamentally, remarkably).",
+          "bad": "Moreover, it is truly and fundamentally important to align your workflow.",
+          "better": "It also keeps your workflow aligned.",
+          "sources": ["ai-slop-detector", "humanizer"],
+          "lint": {
+            "mode": "cluster_phrases",
+            "min_per_paragraph": 2,
+            "phrases": [
+              "moreover",
+              "furthermore",
+              "additionally",
+              "consequently",
+              "fundamentally",
+              "remarkably",
+              "undeniably"
+            ]
+          }
+        },
+        {
+          "id": "VO-05",
+          "name": "Stock throat-clearing phrases",
+          "strength": "medium",
+          "scopes": ["prose", "social", "reply"],
+          "description": "Ready-made filler: 'worth noting', 'when it comes to', 'plays a crucial role', 'navigate the complexities', 'unlock the power', 'look no further'.",
+          "bad": "When it comes to scaling, it's worth noting that caching plays a key role.",
+          "better": "Caching handles most of the scaling load.",
+          "sources": ["ai-slop-detector", "humanizer"],
+          "lint": {
+            "mode": "any_phrase",
+            "phrases": [
+              "it's worth noting",
+              "it is worth noting",
+              "navigate the complexities",
+              "unlock the power",
+              "look no further",
+              "plays a crucial role",
+              "plays a key role",
+              "plays a pivotal role"
+            ]
+          }
+        },
+        {
+          "id": "VO-06",
+          "name": "Avoiding is, are, and has",
+          "strength": "medium",
+          "scopes": ["prose", "artifact"],
+          "description": "Replacing simple copulas with pompous verbs: 'serves as', 'stands as', 'functions as', 'boasts', 'features'.",
+          "bad": "Gallery 825 serves as LAAA's exhibition space and boasts 3,000 square feet.",
+          "better": "Gallery 825 is LAAA's exhibition space and has 3,000 square feet.",
+          "sources": ["humanizer", "ai-slop-detector"],
+          "lint": {
+            "mode": "any_phrase",
+            "phrases": [
+              "stands as a testament",
+              "serves as a testament",
+              "serves as a beacon"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "inflation",
+      "prefix": "IN",
+      "name": "Inflation, vagueness, and borrowed authority",
+      "intro": "Dressing ordinary facts in grand significance, unnamed experts, or generic claims that could describe any company.",
+      "patterns": [
+        {
+          "id": "IN-01",
+          "name": "Inflated significance",
+          "strength": "strong",
+          "scopes": ["prose", "artifact"],
+          "description": "Claiming an ordinary detail 'marks a pivotal moment', 'sets the stage for', or leaves an 'indelible mark'.",
+          "bad": "Founded in 1989, the institute marked a pivotal moment in regional statistics.",
+          "better": "The institute was founded in 1989 to decentralize regional statistics.",
+          "sources": ["humanizer", "ai-slop-detector"],
+          "lint": {
+            "mode": "any_phrase",
+            "phrases": [
+              "marks a pivotal moment",
+              "marking a pivotal moment",
+              "setting the stage for",
+              "indelible mark",
+              "lasting legacy"
+            ]
+          }
+        },
+        {
+          "id": "IN-02",
+          "name": "Vague connection or association",
+          "strength": "medium",
+          "scopes": ["prose"],
+          "description": "Saying two things are 'associated with' or 'in connection with' instead of naming the actual relationship.",
+          "bad": "He was associated with the leadership of the orchestra.",
+          "better": "He founded and conducts the orchestra.",
+          "sources": ["humanizer"]
+        },
+        {
+          "id": "IN-03",
+          "name": "Shallow -ing phrases",
+          "strength": "medium",
+          "scopes": ["prose", "social"],
+          "description": "Bolting a participle clause onto a plain fact to manufacture depth ('symbolizing...', 'underscoring...', 'reflecting...').",
+          "bad": "The logo uses blue and gold, symbolizing trust and reflecting a deep commitment to quality.",
+          "better": "The logo uses blue and gold.",
+          "sources": ["humanizer", "ai-slop-detector"]
+        },
+        {
+          "id": "IN-04",
+          "name": "Sales and travel-brochure language",
+          "strength": "strong",
+          "scopes": ["prose", "artifact"],
+          "description": "Promotional adjectives where neutral description belongs: nestled, breathtaking, stunning, must-visit, commitment to excellence, groundbreaking.",
+          "bad": "Nestled within the breathtaking region of Gonder, the town stands with rich heritage.",
+          "better": "Alamata Raya Kobo is a town in the Gonder region of Ethiopia.",
+          "sources": ["humanizer"],
+          "lint": {
+            "mode": "any_phrase",
+            "phrases": [
+              "nestled within",
+              "nestled in the heart of",
+              "breathtaking natural beauty",
+              "commitment to excellence"
+            ]
+          }
+        },
+        {
+          "id": "IN-05",
+          "name": "Borrowed authority and vague attribution",
+          "strength": "strong",
+          "scopes": ["prose", "artifact", "regulated"],
+          "description": "Citing unnamed experts ('Experts argue', 'Studies show', 'Widely regarded') or stacking prestige outlet names without a real citation.",
+          "bad": "Studies show posting daily works, and experts agree consistency is key.",
+          "better": "Name the actual study and sample size, or cut the claim.",
+          "sources": ["humanizer", "ai-slop-detector"],
+          "lint": {
+            "mode": "any_phrase",
+            "phrases": [
+              "experts agree",
+              "studies show that",
+              "it is widely regarded",
+              "observers have cited",
+              "industry reports suggest"
+            ]
+          }
+        },
+        {
+          "id": "IN-06",
+          "name": "Generic claims and portability test failure",
+          "strength": "medium",
+          "scopes": ["prose", "social", "artifact"],
+          "description": "Sentences so generic they could be pasted unchanged onto any competitor's homepage ('committed to delivering value').",
+          "bad": "We're committed to delivering value and empowering teams to succeed.",
+          "better": "We cut month-end reconciliation from three days to two hours.",
+          "sources": ["ai-slop-detector"]
+        },
+        {
+          "id": "IN-07",
+          "name": "Smoothing the specific or inventing examples",
+          "strength": "strong",
+          "scopes": ["prose", "regulated"],
+          "description": "Replacing a sharp fact with vague praise ('a leading expert') or inventing a fictional persona ('Sarah, a marketing manager, saved 10 hours').",
+          "bad": "Sarah, a busy marketing manager, saved 10 hours a week using our tool.",
+          "better": "Use a real named customer with permission, or state the measured feature timing.",
+          "sources": ["ai-slop-detector", "grenade"]
+        },
+        {
+          "id": "IN-08",
+          "name": "Telling instead of showing",
+          "strength": "medium",
+          "scopes": ["prose", "artifact"],
+          "description": "Labeling a result 'surprisingly', 'interestingly', or 'importantly' instead of showing the numbers.",
+          "bad": "Surprisingly, the simpler checkout flow won.",
+          "better": "The one-page checkout converted 2.1x higher than the three-step flow.",
+          "sources": ["ai-slop-detector", "grenade"]
+        },
+        {
+          "id": "IN-09",
+          "name": "Superficial balance and hollow advice",
+          "strength": "medium",
+          "scopes": ["prose"],
+          "description": "Empty 'both sides' filler ('Both approaches have pros and cons') or imperatives with no steps ('Just focus on quality').",
+          "bad": "Both approaches have advantages and disadvantages depending on your needs.",
+          "better": "Use SQLite under 100 writes/sec; switch to Postgres when you need concurrent writers.",
+          "sources": ["ai-slop-detector"]
+        },
+        {
+          "id": "IN-10",
+          "name": "Hollow promises",
+          "strength": "medium",
+          "scopes": ["prose", "social", "artifact"],
+          "description": "Clickbait completeness claims ('Everything you need to know', 'the ultimate guide', 'master X in minutes').",
+          "bad": "Everything you need to know to master Rust in 10 minutes.",
+          "better": "How to parse JSON with serde in Rust.",
+          "sources": ["ai-slop-detector"],
+          "lint": {
+            "mode": "any_phrase",
+            "phrases": [
+              "everything you need to know",
+              "the ultimate guide",
+              "all you need to know"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "imagery",
+      "prefix": "IM",
+      "name": "Imagery and cliché metaphors",
+      "intro": "Decorative metaphors and personification where plain verbs would be clearer.",
+      "patterns": [
+        {
+          "id": "IM-01",
+          "name": "Cute metaphors and personification",
+          "strength": "medium",
+          "scopes": ["prose", "social"],
+          "description": "Abstract software or data performing human actions ('Your data is whispering insights', 'Analytics finally get honest').",
+          "bad": "Your dashboard is finally telling the truth about churn.",
+          "better": "The churn report now excludes paused trial accounts.",
+          "sources": ["ai-slop-detector"]
+        },
+        {
+          "id": "IM-02",
+          "name": "Things that live or sit",
+          "strength": "weak",
+          "scopes": ["prose"],
+          "description": "Using 'lives' or 'sits' for stored files, configs, or data ('where your customer data lives').",
+          "bad": "This is where your configuration lives.",
+          "better": "Configuration is stored in config.toml.",
+          "sources": ["ai-slop-detector"]
+        },
+        {
+          "id": "IM-03",
+          "name": "Mixed, fuel, and secret-sauce metaphors",
+          "strength": "medium",
+          "scopes": ["prose", "social"],
+          "description": "Overused startup clichés: north star, fuel the engine, flywheel, rocket ship, catalyst, silver bullet, secret sauce, holy grail.",
+          "bad": "Consistency is the secret sauce that fuels your growth flywheel.",
+          "better": "Accounts that posted weekly grew twice as fast.",
+          "sources": ["ai-slop-detector"],
+          "lint": {
+            "mode": "any_phrase",
+            "phrases": [
+              "secret sauce",
+              "silver bullet",
+              "holy grail",
+              "fuels the engine",
+              "growth flywheel"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "formatting",
+      "prefix": "FM",
+      "name": "Formatting and punctuation",
+      "intro": "Visual decoration applied mechanically to every bullet, heading, or emphasis.",
+      "patterns": [
+        {
+          "id": "FM-01",
+          "name": "Bold as decoration and bold-label lists",
+          "strength": "medium",
+          "scopes": ["prose", "social", "artifact"],
+          "description": "Every list item starting with '**Label:** explanation', or random mid-sentence bolding on every concept.",
+          "bad": "- **Performance:** Performance has been enhanced.\\n- **Security:** Security has been strengthened.",
+          "better": "The update speeds up queries and adds end-to-end encryption.",
+          "sources": ["humanizer", "ai-slop-detector"],
+          "lint": {
+            "mode": "builtin",
+            "builtin": "bold_label_list"
+          }
+        },
+        {
+          "id": "FM-02",
+          "name": "Decorative Title Case headings",
+          "strength": "weak",
+          "scopes": ["prose", "artifact"],
+          "description": "Capitalizing Every Main Word in headings instead of normal sentence case.",
+          "bad": "## Strategic Negotiations And Global Partnerships",
+          "better": "## Strategic negotiations and global partnerships",
+          "sources": ["humanizer", "ai-slop-detector", "grenade"],
+          "lint": {
+            "mode": "builtin",
+            "builtin": "title_case_heading"
+          }
+        },
+        {
+          "id": "FM-03",
+          "name": "Emoji as bullets or heading icons",
+          "strength": "medium",
+          "scopes": ["prose", "artifact"],
+          "description": "Using emojis (🚀, 💡, ✅, ✨) as bullet markers or section icons in docs and UI.",
+          "bad": "🚀 **Launch Phase:** Q3 rollout",
+          "better": "The product launches in Q3.",
+          "sources": ["humanizer", "ai-slop-detector", "grenade"],
+          "lint": {
+            "mode": "builtin",
+            "builtin": "emoji_bullet"
+          }
+        },
+        {
+          "id": "FM-04",
+          "name": "Exclamation inflation",
+          "strength": "medium",
+          "scopes": ["prose", "social", "artifact"],
+          "description": "Multiple exclamation marks ('!!') or stacked enthusiastic exclamations.",
+          "bad": "Revenue is up +1.2%!! New signups +17.7%!!",
+          "better": "Revenue grew 1.2% and signups grew 17.7% vs September.",
+          "sources": ["ai-slop-detector", "grenade"],
+          "lint": {
+            "mode": "builtin",
+            "builtin": "exclamation_inflation"
+          }
+        },
+        {
+          "id": "FM-05",
+          "name": "Curly quotation marks in plain text",
+          "strength": "weak",
+          "scopes": ["prose"],
+          "description": "Typographic curly quotes (“...”) in markdown or code-adjacent prose where straight quotes are expected.",
+          "bad": "He said “the project is on track” yesterday.",
+          "better": "He said \"the project is on track\" yesterday.",
+          "exceptions": ["Weak alone; ignore when matching an editorial style guide that prefers curly quotes."],
+          "sources": ["humanizer", "ai-slop-detector"],
+          "lint": {
+            "mode": "builtin",
+            "builtin": "curly_quotes"
+          }
+        },
+        {
+          "id": "FM-06",
+          "name": "Tables for two facts and rule dividers",
+          "strength": "weak",
+          "scopes": ["prose", "artifact"],
+          "description": "Using a full Markdown/HTML table for 2 rows of data, or placing horizontal rules (---) between every section.",
+          "bad": "A 2-row table comparing Old vs New price.",
+          "better": "Price rose from $200 to $400.",
+          "sources": ["ai-slop-detector", "humanizer"]
+        },
+        {
+          "id": "FM-07",
+          "name": "Invisible LLM copy-paste characters",
+          "strength": "strong",
+          "scopes": ["prose", "social", "artifact"],
+          "description": "Hidden Unicode spaces left when pasting from chat windows, such as narrow no-break space (U+202F) or zero-width space (U+200B).",
+          "bad": "Revenue grew 12%\u202Fthis quarter.",
+          "better": "Replace invisible characters with standard ASCII spaces.",
+          "sources": ["ai-slop-detector"],
+          "lint": {
+            "mode": "builtin",
+            "builtin": "invisible_chars"
+          }
+        },
+        {
+          "id": "FM-08",
+          "name": "Unicode bold and fancy math fonts",
+          "strength": "strong",
+          "scopes": ["prose", "social"],
+          "description": "Using Mathematical Alphanumeric Symbols (𝗕𝗼𝗹𝗱, 𝓈𝒸𝓇𝒾𝓅𝓉) to fake formatting in plain-text posts.",
+          "bad": "𝗧𝗵𝗿𝗲𝗲 𝘁𝗵𝗶𝗻𝗴𝘀 𝗜 𝗹𝗲𝗮𝗿𝗻𝗲𝗱:",
+          "better": "Use plain ASCII text or native Markdown/HTML headings.",
+          "sources": ["ai-slop-detector"],
+          "lint": {
+            "mode": "builtin",
+            "builtin": "unicode_fancy_font"
+          }
+        },
+        {
+          "id": "FM-09",
+          "name": "Raw Markdown in the wrong place",
+          "strength": "medium",
+          "scopes": ["artifact"],
+          "description": "Unrendered Markdown syntax (**bold**, ## Heading) leaked into HTML visible text or plain-text forms.",
+          "bad": "<p>Ship **faster** with ## Better Docs</p>",
+          "better": "Render proper HTML tags (<strong>) or remove raw syntax.",
+          "sources": ["ai-slop-detector"],
+          "lint": {
+            "mode": "builtin",
+            "builtin": "raw_markdown_in_html"
+          }
+        }
+      ]
+    },
+    {
+      "id": "chatbot",
+      "prefix": "CH",
+      "name": "Chatbot and draft residue",
+      "intro": "Chat wrappers, placeholders, knowledge cutoffs, and meta-narration accidentally left in finished text.",
+      "patterns": [
+        {
+          "id": "CH-01",
+          "name": "Assistant openers, sycophancy, and sign-off offers",
+          "strength": "strong",
+          "scopes": ["prose", "social", "reply", "artifact"],
+          "description": "Chatbot greetings, praise, or closing offers ('Great question!', 'Certainly!', 'You're absolutely right', 'I hope this helps!', 'Would you like me to...').",
+          "bad": "Great question! Here is an overview. I hope this helps! Let me know if you'd like more.",
+          "better": "Start with the first fact and end on the last one.",
+          "exceptions": ["A plain 'let me know' in a personal message or email predates chatbots."],
+          "sources": ["humanizer", "ai-slop-detector"],
+          "lint": {
+            "mode": "any_phrase",
+            "phrases": [
+              "great question!",
+              "you're absolutely right",
+              "i hope this helps",
+              "certainly! here",
+              "of course! here",
+              "would you like me to",
+              "should i continue"
+            ]
+          }
+        },
+        {
+          "id": "CH-02",
+          "name": "Here is a... wrapper",
+          "strength": "strong",
+          "scopes": ["prose", "social", "artifact"],
+          "description": "Leading with 'Here is a summary/overview/draft of...' instead of the content itself.",
+          "bad": "Here is a summary of the Q3 launch plan:",
+          "better": "The Q3 launch starts October 1 with three milestones.",
+          "sources": ["humanizer", "ai-slop-detector"],
+          "lint": {
+            "mode": "any_regex",
+            "regexes": [
+              "(?i)^here is (?:a|the) (?:summary|overview|draft|breakdown|list|version)\\b"
+            ]
+          }
+        },
+        {
+          "id": "CH-03",
+          "name": "Unfilled placeholder brackets",
+          "strength": "strong",
+          "scopes": ["prose", "social", "artifact", "regulated"],
+          "description": "Template placeholders left in shipped copy: [Company Name], [Insert ...], [Your Name], [TODO].",
+          "bad": "Welcome to [Company Name], [Insert Value Prop Here]!",
+          "better": "Fill in the real name or delete the line.",
+          "sources": ["ai-slop-detector"],
+          "lint": {
+            "mode": "builtin",
+            "builtin": "placeholder_brackets"
+          }
+        },
+        {
+          "id": "CH-04",
+          "name": "Knowledge-limit disclaimers and plausible guesses",
+          "strength": "strong",
+          "scopes": ["prose", "artifact"],
+          "description": "Exposing model cutoff dates or filling missing facts with guesses ('as of my last training update', 'not widely documented, likely...').",
+          "bad": "Information is not publicly available, suggesting she likely grew up in a middle-class home.",
+          "better": "The sources do not mention her early life.",
+          "sources": ["humanizer", "ai-slop-detector"],
+          "lint": {
+            "mode": "any_phrase",
+            "phrases": [
+              "up to my last training",
+              "as of my knowledge cutoff",
+              "not extensively documented in readily available sources",
+              "as an ai language model"
+            ]
+          }
+        },
+        {
+          "id": "CH-05",
+          "name": "Heading repeated in the first sentence",
+          "strength": "medium",
+          "scopes": ["prose", "artifact"],
+          "description": "A section heading immediately followed by a one-line sentence that restates the heading.",
+          "bad": "## Performance\\nSpeed matters.\\nWhen pages load slowly, users leave.",
+          "better": "## Performance\\nWhen pages load slowly, users leave.",
+          "sources": ["humanizer"]
+        },
+        {
+          "id": "CH-06",
+          "name": "Writing about the document instead of its subject",
+          "strength": "weak",
+          "scopes": ["prose", "artifact"],
+          "description": "Narrating how the document was compiled ('generated from', 'the table below compares', 'was added to replace').",
+          "bad": "The table below compares vendor pricing; anything unconfirmed is flagged rather than guessed.",
+          "better": "Two vendors do not publish rates; call them.",
+          "exceptions": ["Keep 'replaced' notes in changelogs and migration guides."],
+          "sources": ["humanizer"]
+        },
+        {
+          "id": "CH-07",
+          "name": "Citation and tracking debris",
+          "strength": "strong",
+          "scopes": ["prose", "social", "artifact"],
+          "description": "Leftover LLM search tokens or tracking parameters (oaicite, contentReference, turn0search0, utm_source=chatgpt.com).",
+          "bad": "See the Q3 report (turn0search0) at example.com/?utm_source=chatgpt.com.",
+          "better": "Strip internal citation tokens and utm_source=chatgpt.com from links.",
+          "sources": ["ai-slop-detector"],
+          "lint": {
+            "mode": "any_regex",
+            "regexes": [
+              "(?i)(?:oaicite|contentReference|turn\\d+search\\d+|utm_source=chatgpt\\.com)"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "social",
+      "prefix": "SO",
+      "name": "Social media and LinkedIn slop",
+      "intro": "Engagement-bait formulas, broetry spacing, and performative humility common on LinkedIn and X.",
+      "patterns": [
+        {
+          "id": "SO-01",
+          "name": "Broetry and hook formulas",
+          "strength": "strong",
+          "scopes": ["social"],
+          "description": "Single-sentence line breaks down the page paired with clickbait hooks ('Unpopular opinion:', 'Stop doing X.', 'Nobody talks about this:').",
+          "bad": "Unpopular opinion:\\n\\nMost founders fail.\\n\\nHere's why 👇",
+          "better": "Most founders in our cohort stalled because they waited six months to talk to users.",
+          "sources": ["ai-slop-detector"],
+          "lint": {
+            "mode": "any_phrase",
+            "phrases": [
+              "unpopular opinion:",
+              "nobody talks about this",
+              "hot take:",
+              "stop doing this immediately"
+            ]
+          }
+        },
+        {
+          "id": "SO-02",
+          "name": "Thrilled to announce and humblebrag setups",
+          "strength": "strong",
+          "scopes": ["social"],
+          "description": "Performative announcements ('I'm thrilled/humbled to announce') or disguised bragging ('I still can't believe...').",
+          "bad": "I'm thrilled and humbled to announce that I'm joining Acme!",
+          "better": "I joined Acme this week as staff engineer on the storage team.",
+          "sources": ["ai-slop-detector", "humanizer"],
+          "lint": {
+            "mode": "any_phrase",
+            "phrases": [
+              "thrilled to announce",
+              "humbled to announce",
+              "honored to share that",
+              "excited to announce"
+            ]
+          }
+        },
+        {
+          "id": "SO-03",
+          "name": "Engagement bait closers",
+          "strength": "strong",
+          "scopes": ["social"],
+          "description": "Forced conversation starters ('Agree?', 'Thoughts?', 'That's it. That's the post.', 'P.S. Repost this').",
+          "bad": "Culture eats strategy for breakfast. Agree? Thoughts below 👇",
+          "better": "End on the concrete point.",
+          "sources": ["ai-slop-detector"],
+          "lint": {
+            "mode": "any_phrase",
+            "phrases": [
+              "that's it. that's the post",
+              "agree? thoughts?",
+              "drop a comment below",
+              "no fluff, just value"
+            ]
+          }
+        },
+        {
+          "id": "SO-04",
+          "name": "Hashtag walls",
+          "strength": "medium",
+          "scopes": ["social"],
+          "description": "Piling 4 or more hashtags at the end of a post (#AI #Leadership #Innovation #Growth).",
+          "bad": "#AI #Leadership #Startup #Growth #FutureOfWork",
+          "better": "Use zero hashtags, or at most one or two where the platform requires them.",
+          "sources": ["ai-slop-detector"],
+          "lint": {
+            "mode": "builtin",
+            "builtin": "hashtag_wall"
+          }
+        },
+        {
+          "id": "SO-05",
+          "name": "Fake vulnerability arc and lesson lists",
+          "strength": "medium",
+          "scopes": ["social"],
+          "description": "Formulaic 'I failed, hit rock bottom, then learned 5 lessons' posts and '10 things X taught me' threads.",
+          "bad": "I got rejected 47 times. Here are 7 lessons that changed my life:",
+          "better": "Share the one specific mistake and what you changed.",
+          "sources": ["ai-slop-detector"],
+          "lint": {
+            "mode": "any_regex",
+            "regexes": [
+              "(?i)\\bhere are \\d+ lessons\\b",
+              "(?i)\\b\\d+ things .+ taught me\\b"
+            ]
+          }
+        },
+        {
+          "id": "SO-06",
+          "name": "Thread markers on standalone posts",
+          "strength": "medium",
+          "scopes": ["social"],
+          "description": "Using 🧵, '1/', or 'A thread' on a standalone post.",
+          "bad": "How we cut p99 latency in half. A thread 🧵 1/",
+          "better": "State the result directly in the post.",
+          "sources": ["ai-slop-detector"],
+          "lint": {
+            "mode": "any_regex",
+            "regexes": ["(?:🧵|(?i)\\ba thread\\b|\\b1/\\d*\\b)"]
+          }
+        },
+        {
+          "id": "SO-07",
+          "name": "P.S. engagement bait",
+          "strength": "medium",
+          "scopes": ["social"],
+          "description": "Appending 'P.S. Repost/Follow/Share if this helped' to every post.",
+          "bad": "P.S. Repost this to help another founder.",
+          "better": "End on the last real point.",
+          "sources": ["ai-slop-detector"],
+          "lint": {
+            "mode": "any_phrase",
+            "phrases": ["p.s. repost", "p.s. follow", "p.s. share"]
+          }
+        },
+        {
+          "id": "SO-08",
+          "name": "Comment slop",
+          "strength": "strong",
+          "scopes": ["social", "reply"],
+          "description": "Generic AI-generated reply praise ('Great insights!', 'Thanks for sharing, this is gold.').",
+          "bad": "Great insights! Thanks for sharing, this is gold.",
+          "better": "Mention the specific point you agree or disagree with.",
+          "sources": ["ai-slop-detector"],
+          "lint": {
+            "mode": "any_phrase",
+            "phrases": [
+              "thanks for sharing, this is gold",
+              "great insights!",
+              "so true! thanks for sharing"
+            ]
+          }
+        },
+        {
+          "id": "SO-09",
+          "name": "Contrarian template",
+          "strength": "medium",
+          "scopes": ["social"],
+          "description": "Formulaic contrarian opener ('Everyone says X. They're wrong.').",
+          "bad": "Everyone says cold email is dead. They're wrong.",
+          "better": "Our outbound reply rate rose from 3% to 9% after shortening emails to 40 words.",
+          "sources": ["ai-slop-detector"],
+          "lint": {
+            "mode": "any_regex",
+            "regexes": [
+              "(?i)\\beveryone (?:says|thinks)[^.!\n]{2,60}\\.\\s*(?:they'?re|they are) wrong\\b"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "audience",
+      "prefix": "AU",
+      "name": "Audience and reply mismatch",
+      "intro": "Writing for a reader with zero context when the reader is already in the thread.",
+      "patterns": [
+        {
+          "id": "AU-01",
+          "name": "Re-explaining what the reader already knows",
+          "strength": "medium",
+          "scopes": ["reply"],
+          "description": "A reply that restates the problem, walks through the full diagnosis, and buries the decision in the last line.",
+          "bad": "Yeah, you're right, this works around it. The real fix is in MergeService... Since MergeService is shared, I'd rather open a separate ticket.",
+          "better": "Agreed, this is a workaround. I'll keep this PR account-specific and open a separate ticket for the MergeService fix.",
+          "sources": ["humanizer"]
+        }
+      ]
+    },
+    {
+      "id": "artifact",
+      "prefix": "UI",
+      "name": "Visual, layout, and regulated artifacts",
+      "intro": "Mechanical HTML/UI slop, bloated dashboards, wrong page forms, and missing compliance guardrails.",
+      "patterns": [
+        {
+          "id": "UI-01",
+          "name": "Prose walls where visuals belong",
+          "strength": "strong",
+          "scopes": ["artifact"],
+          "description": "Shipping paragraphs and bullet lists where a number tile, bar chart, timeline, or comparison card carries the message.",
+          "bad": "Three paragraphs describing October revenue, visitor, and signup changes.",
+          "better": "Three KPI tiles with delta pills and one customer waterfall chart.",
+          "sources": ["grenade"]
+        },
+        {
+          "id": "UI-02",
+          "name": "Missing context header or buried ask",
+          "strength": "strong",
+          "scopes": ["artifact"],
+          "description": "Missing the short <=15-word header line (what, from whom, to whom, date) or missing a clear single ask.",
+          "bad": "Welcome back, Team! Your AI-powered growth command center.",
+          "better": "Growth report · October 2026 · From Alex to Northwind · Reply by Friday",
+          "sources": ["grenade"],
+          "lint": {
+            "mode": "builtin",
+            "builtin": "html_meta_missing"
+          }
+        },
+        {
+          "id": "UI-03",
+          "name": "Wrong form for the reader's job",
+          "strength": "strong",
+          "scopes": ["artifact"],
+          "description": "Using one generic skeleton of tiles and tabs for every job instead of matching the 7 forms (decision, report, dashboard, guide, slides, tool, cheat sheet).",
+          "bad": "A proposal to a boss built as a 6-tile dashboard with tabs.",
+          "better": "A decision page: ask and deadline on top, options side by side, recommended option marked.",
+          "sources": ["grenade"]
+        },
+        {
+          "id": "UI-04",
+          "name": "First-screen word budget violated",
+          "strength": "medium",
+          "scopes": ["artifact"],
+          "description": "First screen outside the 50–120 word window (under 50 hides the reasons; over 120 becomes a wall of text).",
+          "bad": "A 300-word executive summary before the first number.",
+          "better": "Header line, title, ask, and 3–4 tiles or 1 visual totaling 50–120 words.",
+          "sources": ["grenade"]
+        },
+        {
+          "id": "UI-05",
+          "name": "More than 4 top numbers or repeated numbers",
+          "strength": "medium",
+          "scopes": ["artifact"],
+          "description": "Over 4 KPI tiles competing at the top, or repeating the same number in the title, a tile, and a table.",
+          "bad": "Six sparkline cards all shouting at the top of the page.",
+          "better": "At most 4 top KPIs, each with a comparison baseline ('+1.2% vs September').",
+          "sources": ["grenade"],
+          "lint": {
+            "mode": "builtin",
+            "builtin": "html_top_num_limit"
+          }
+        },
+        {
+          "id": "UI-06",
+          "name": "Decoration posing as a visual",
+          "strength": "strong",
+          "scopes": ["artifact"],
+          "description": "Mock app windows, bars without numbers, icons replacing data, or buttons that do nothing.",
+          "bad": "Sparkline SVGs with no axis labels, values, or comparison baseline.",
+          "better": "Every visual carries readable numbers, units, and axis labels.",
+          "sources": ["grenade"]
+        },
+        {
+          "id": "UI-07",
+          "name": "More than 4 sections",
+          "strength": "strong",
+          "scopes": ["artifact"],
+          "description": "Exceeding 4 sections under the first screen, turning a crisp page into a long-scroll dossier.",
+          "bad": "Eight stacked sections with tabs hiding extra walls of text.",
+          "better": "Cut to at most 4 sections that support this week's action.",
+          "sources": ["grenade"],
+          "lint": {
+            "mode": "builtin",
+            "builtin": "html_section_limit"
+          }
+        },
+        {
+          "id": "UI-08",
+          "name": "Cards or lists with more than 5 items",
+          "strength": "medium",
+          "scopes": ["artifact"],
+          "description": "Overloading a card or list with 6+ items instead of keeping what the reader acts on.",
+          "bad": "A 12-row activity feed card.",
+          "better": "At most 5 items per card or list.",
+          "sources": ["grenade"],
+          "lint": {
+            "mode": "builtin",
+            "builtin": "html_list_limit"
+          }
+        },
+        {
+          "id": "UI-09",
+          "name": "More than 1 table or duplicate list",
+          "strength": "medium",
+          "scopes": ["artifact"],
+          "description": "Showing 2+ tables on a page, or showing the same items as both cards and a table.",
+          "bad": "Three comparison tables plus a calendar of the same items.",
+          "better": "At most 1 table per page; pick the single view that answers the question.",
+          "sources": ["grenade"],
+          "lint": {
+            "mode": "builtin",
+            "builtin": "html_table_limit"
+          }
+        },
+        {
+          "id": "UI-10",
+          "name": "Grid with more than 6 columns",
+          "strength": "medium",
+          "scopes": ["artifact"],
+          "description": "A CSS grid with >6 columns that breaks or crushes text on narrow viewports.",
+          "bad": "grid-template-columns: repeat(10, 1fr);",
+          "better": "Use <= 6 columns or a wrapping timeline/list.",
+          "sources": ["grenade"],
+          "lint": {
+            "mode": "builtin",
+            "builtin": "html_grid_limit"
+          }
+        },
+        {
+          "id": "UI-11",
+          "name": "Font size outside the 5-size kit",
+          "strength": "strong",
+          "scopes": ["artifact", "regulated"],
+          "description": "Using arbitrary px font sizes instead of the restrained 5-size scale: 40, 32, 22, 16, and 13px.",
+          "bad": "font-size: 44px; font-size: 15px; font-size: 11px;",
+          "better": "Use only 40px (big numbers), 32px (h1), 22px (h2), 16px (body), 13px (labels/disclosures).",
+          "sources": ["grenade"],
+          "lint": {
+            "mode": "builtin",
+            "builtin": "html_font_size"
+          }
+        },
+        {
+          "id": "UI-12",
+          "name": "Emoji in UI instead of SVG line icons",
+          "strength": "strong",
+          "scopes": ["artifact", "regulated"],
+          "description": "Using emoji characters (🚀, 💰, 👋, ✨) as UI icons or badges in HTML artifacts.",
+          "bad": "<h1>Welcome back, Team! 👋</h1>",
+          "better": "Use clean 1-color SVG line icons or plain text.",
+          "sources": ["grenade"],
+          "lint": {
+            "mode": "builtin",
+            "builtin": "html_emoji"
+          }
+        },
+        {
+          "id": "UI-13",
+          "name": "white-space: nowrap overflow hazard",
+          "strength": "strong",
+          "scopes": ["artifact", "regulated"],
+          "description": "Forcing nowrap inside boxes that can overflow on 400px mobile screens.",
+          "bad": ".pill { white-space: nowrap; }",
+          "better": "Let boxes and pills wrap or grow with their content.",
+          "sources": ["grenade"],
+          "lint": {
+            "mode": "builtin",
+            "builtin": "html_nowrap"
+          }
+        },
+        {
+          "id": "UI-14",
+          "name": "CSS gradients",
+          "strength": "strong",
+          "scopes": ["artifact", "regulated"],
+          "description": "Using linear-gradient or radial-gradient backgrounds or text clips.",
+          "bad": "background: linear-gradient(90deg, #8b5cf6, #3b82f6);",
+          "better": "Use solid surface tokens and one restrained accent color.",
+          "sources": ["grenade"],
+          "lint": {
+            "mode": "builtin",
+            "builtin": "html_gradient"
+          }
+        },
+        {
+          "id": "UI-15",
+          "name": "Missing required disclosure on regulated page",
+          "strength": "strong",
+          "scopes": ["regulated"],
+          "description": "Legal, medical, or advertising page missing a visible 13px disclosure, disclaimer, or license notice.",
+          "bad": "A personal injury landing page with no attorney-advertising disclaimer.",
+          "better": "Keep the required disclosure visible in 13px text at the bottom of the page.",
+          "sources": ["grenade"],
+          "lint": {
+            "mode": "builtin",
+            "builtin": "regulated_disclosure_missing"
+          }
+        },
+        {
+          "id": "UI-16",
+          "name": "Unverifiable claims or superlatives",
+          "strength": "strong",
+          "scopes": ["regulated", "artifact"],
+          "description": "Using 'best', 'guaranteed', '#1', or unsourced outcome numbers on client-facing pages.",
+          "bad": "The best lawyers with a 100% guaranteed win rate.",
+          "better": "Cite only user-supplied, sourced numbers and avoid guarantees.",
+          "sources": ["grenade"],
+          "lint": {
+            "mode": "builtin",
+            "builtin": "regulated_superlative"
+          }
+        }
+      ]
+    }
+  ]
+}

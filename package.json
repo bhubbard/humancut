@@ -1,0 +1,11 @@
+{
+  "name": "humancut",
+  "private": true,
+  "description": "Rewrite AI-sounding text so it reads like the writer, audit drafts for slop, and build scannable HTML pages.",
+  "license": "MIT",
+  "repository": "github:bhubbard/humancut",
+  "keywords": ["pi-package"],
+  "pi": {
+    "skills": ["./", "./skills"]
+  }
+}

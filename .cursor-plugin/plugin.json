@@ -1,0 +1,12 @@
+{
+  "name": "humancut",
+  "description": "Rewrite AI-sounding text so it reads like the writer, audit drafts for slop, and build scannable HTML pages.",
+  "version": "1.0.0",
+  "author": {
+    "name": "bhubbard"
+  },
+  "homepage": "https://github.com/bhubbard/humancut",
+  "repository": "https://github.com/bhubbard/humancut",
+  "license": "MIT",
+  "keywords": ["writing", "editing", "humanize", "anti-slop", "artifacts"]
+}

@@ -1,0 +1,180 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Monday Hiring Status</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: dashboard. Header line, title, ask with the 4 stuck candidates, 3 tiles, then this week, roles, full list. */
+:root {
+  --bg: #fff; --soft: #f9f9f9; --card: #fff;
+  --text: rgba(0,0,0,.9); --text-2: rgba(0,0,0,.6); --text-3: rgba(0,0,0,.47);
+  --line: rgba(0,0,0,.12); --shadow: 0 4px 20px rgba(0,0,0,.075);
+  --clay: #d97757; --clay-strong: #c6613f; --clay-bg: rgba(217,119,87,.10);
+  --gray-1: rgba(0,0,0,.16); --gray-2: rgba(0,0,0,.28); --gray-3: rgba(0,0,0,.42);
+  --good: #006c10; --good-bg: rgba(16,161,34,.14);
+  --bad: #a42528; --bad-bg: rgba(220,60,61,.12);
+  --watch: #794c02; --watch-bg: rgba(251,179,21,.16);
+  --serif: Georgia, "Times New Roman", serif;
+  --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #151515; --soft: #0b0b0b; --card: #1f1f1f;
+  --text: rgba(255,255,255,.93); --text-2: rgba(255,255,255,.57); --text-3: rgba(255,255,255,.4);
+  --line: rgba(255,255,255,.12); --shadow: none; --clay-bg: rgba(217,119,87,.16);
+  --gray-1: rgba(255,255,255,.16); --gray-2: rgba(255,255,255,.3); --gray-3: rgba(255,255,255,.46);
+  --good: #53c556; --bad: #f17778; --watch: #e49c06; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #151515; --soft: #0b0b0b; --card: #1f1f1f;
+  --text: rgba(255,255,255,.93); --text-2: rgba(255,255,255,.57); --text-3: rgba(255,255,255,.4);
+  --line: rgba(255,255,255,.12); --shadow: none; --clay-bg: rgba(217,119,87,.16);
+  --gray-1: rgba(255,255,255,.16); --gray-2: rgba(255,255,255,.3); --gray-3: rgba(255,255,255,.46);
+  --good: #53c556; --bad: #f17778; --watch: #e49c06; color-scheme: dark; }
+
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.55 var(--sans); }
+.wrap { max-width: 1040px; margin: 0 auto; padding-block: 8px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 28px; }
+h1, h2 { font-family: var(--serif); font-weight: 400; margin: 0; text-wrap: balance; }
+h1 { font-size: 32px; line-height: 1.2; } h2 { font-size: 22px; line-height: 1.3; }
+.meta { font-size: 13px; color: var(--text-2); border-bottom: 1px solid var(--line); padding: 12px 0; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); padding: 20px; min-width: 0; }
+.num { font-size: 40px; font-weight: 500; line-height: 1; font-variant-numeric: tabular-nums; }
+.pill { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 13px; font-weight: 500; }
+.good { color: var(--good); background: var(--good-bg); } .bad { color: var(--bad); background: var(--bad-bg); } .watch { color: var(--watch); background: var(--watch-bg); }
+.lbl { font-size: 13px; color: var(--text-2); }
+section { display: flex; flex-direction: column; gap: 14px; }
+.top { display: flex; flex-direction: column; gap: 18px; }
+
+/* ask */
+.ask { border-color: var(--clay); display: flex; flex-direction: column; gap: 16px; }
+.ask p { margin: 0; }
+.stuck { display: flex; flex-direction: column; gap: 12px; }
+.srow { display: grid; grid-template-columns: minmax(150px, 220px) 1fr; gap: 6px 16px; align-items: center; }
+.srow .who b { display: block; }
+.bar { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.bar i { display: block; height: 14px; border-radius: 4px; background: var(--clay); }
+.bar span { font-size: 13px; font-variant-numeric: tabular-nums; color: var(--text-2); }
+@media (max-width: 560px) { .srow { grid-template-columns: 1fr; } }
+
+/* tiles */
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+.tile { display: flex; flex-direction: column; gap: 8px; }
+
+/* week */
+.week { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+.day { display: flex; flex-direction: column; gap: 10px; }
+.day h3 { margin: 0; font: 600 13px var(--sans); color: var(--text-2); letter-spacing: .02em; }
+.day.today { border-color: var(--clay); }
+.day.today h3 { color: var(--clay-strong); }
+.ev { border-left: 3px solid var(--gray-2); padding-left: 10px; font-size: 13px; color: var(--text-2); }
+.ev b { display: block; font-size: 16px; color: var(--text); font-weight: 500; }
+.day.today .ev { border-left-color: var(--clay); }
+
+/* roles */
+.roles { display: flex; flex-direction: column; gap: 18px; }
+.role { display: grid; grid-template-columns: minmax(140px, 200px) 1fr; gap: 6px 16px; align-items: center; }
+.role .who b { display: block; }
+.stack { display: flex; height: 30px; border-radius: 6px; overflow: hidden; gap: 2px; }
+.seg { display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; color: var(--text); min-width: 0; }
+.s1 { background: var(--gray-1); } .s2 { background: var(--gray-2); } .s3 { background: var(--gray-3); }
+.s4 { background: var(--clay-bg); color: var(--clay-strong); box-shadow: inset 0 0 0 1.5px var(--clay); }
+.s5 { background: var(--clay); color: #fff; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--text-2); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+@media (max-width: 560px) { .role { grid-template-columns: 1fr; } }
+
+/* table */
+details summary { cursor: pointer; font-weight: 500; color: var(--clay-strong); }
+details summary:focus-visible { outline: 2px solid var(--clay); outline-offset: 3px; border-radius: 4px; }
+.tbl { overflow-x: auto; margin-top: 14px; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; min-width: 640px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+th { color: var(--text-2); font-weight: 500; }
+td.n { text-align: right; } th.n { text-align: right; }
+tr.out td { color: var(--text-3); }
+</style>
+
+<div class="wrap">
+  <div class="meta">Hiring status · Mon 2 Nov 2026 · From Alex to hiring managers · 4 dates needed</div>
+
+  <div class="top">
+    <h1>11 candidates are active across 4 roles, and 4 of them have no next date</h1>
+
+    <div class="card ask">
+      <p><b>Ravi, Dana and Sam:</b> set a next-step date for these 4 candidates. <b>Reply to Alex by Wed 4 Nov.</b></p>
+      <div class="stuck" aria-label="Days waiting in current stage">
+        <div class="srow"><div class="who"><b>Nora Ali</b><span class="lbl">Support lead · Dana · Screen CV</span></div><div class="bar"><i style="width:80%"></i><span>25 days</span></div></div>
+        <div class="srow"><div class="who"><b>Omar Haddad</b><span class="lbl">Backend · Ravi · Screen CV</span></div><div class="bar"><i style="width:67.2%"></i><span>21 days</span></div></div>
+        <div class="srow"><div class="who"><b>Eva Novak</b><span class="lbl">Backend · Ravi · Screen CV</span></div><div class="bar"><i style="width:57.6%"></i><span>18 days</span></div></div>
+        <div class="srow"><div class="who"><b>Leo Martin</b><span class="lbl">SDR · Sam · Schedule interview</span></div><div class="bar"><i style="width:44.8%"></i><span>14 days</span></div></div>
+      </div>
+    </div>
+
+    <div class="tiles">
+      <div class="card tile"><div class="num">1</div><div><b>Offer to send today:</b> Ana Ruiz, Designer</div></div>
+      <div class="card tile"><div class="num">3</div><div><b>Final interviews</b> under way: Designer and SDR</div></div>
+      <div class="card tile"><div class="num">7</div><div><b>Steps booked</b> this week, Mon to Fri</div></div>
+    </div>
+  </div>
+
+  <section>
+    <h2>Here is every booked step this week, by day</h2>
+    <div class="week">
+      <div class="card day today"><h3>MON 2 NOV · TODAY</h3>
+        <div class="ev"><b>Send offer</b>Ana Ruiz · Designer · Lea</div></div>
+      <div class="card day"><h3>TUE 3 NOV</h3>
+        <div class="ev"><b>Decision call</b>Tom Becker · Designer · Lea</div></div>
+      <div class="card day"><h3>WED 4 NOV</h3>
+        <div class="ev"><b>Reference check</b>Jon Kim · SDR · Sam</div>
+        <div class="ev"><b>Reference check</b>Maya Cohen · SDR · Sam</div></div>
+      <div class="card day"><h3>THU 5 NOV</h3>
+        <div class="ev"><b>Review test</b>Chen Wu · Backend · Ravi</div>
+        <div class="ev"><b>Hiring manager call</b>Kim Park · Support lead · Dana</div></div>
+      <div class="card day"><h3>FRI 6 NOV</h3>
+        <div class="ev"><b>Technical test</b>Sara Lind · Backend · Ravi</div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Designer and SDR are closest to a hire</h2>
+    <div class="card roles">
+      <div class="legend">
+        <span><i class="s1"></i>Applied</span><span><i class="s2"></i>Phone screen</span><span><i class="s3"></i>Technical test</span><span><i class="s4"></i>Final interview</span><span><i class="s5"></i>Offer</span>
+      </div>
+      <div class="role"><div class="who"><b>Designer</b><span class="lbl">Lea · 2 active</span></div>
+        <div class="stack" style="width:50%"><div class="seg s4" style="flex:1">1</div><div class="seg s5" style="flex:1">1</div></div></div>
+      <div class="role"><div class="who"><b>SDR</b><span class="lbl">Sam · 3 active</span></div>
+        <div class="stack" style="width:75%"><div class="seg s2" style="flex:1">1</div><div class="seg s4" style="flex:2">2</div></div></div>
+      <div class="role"><div class="who"><b>Backend engineer</b><span class="lbl">Ravi · 4 active</span></div>
+        <div class="stack" style="width:100%"><div class="seg s1" style="flex:2">2</div><div class="seg s2" style="flex:1">1</div><div class="seg s3" style="flex:1">1</div></div></div>
+      <div class="role"><div class="who"><b>Support lead</b><span class="lbl">Dana · 2 active</span></div>
+        <div class="stack" style="width:50%"><div class="seg s1" style="flex:1">1</div><div class="seg s2" style="flex:1">1</div></div></div>
+    </div>
+  </section>
+
+  <section>
+    <details class="card">
+      <summary>Show all 12 candidates, including 1 rejected</summary>
+      <div class="tbl">
+        <table>
+          <thead><tr><th>Candidate</th><th>Role</th><th>Stage</th><th>Owner</th><th class="n">Days in stage</th><th>Next step</th><th>Date</th></tr></thead>
+          <tbody>
+            <tr><td>Ana Ruiz</td><td>Designer</td><td>Offer</td><td>Lea</td><td class="n">2</td><td>Send offer</td><td>Mon 2 Nov</td></tr>
+            <tr><td>Tom Becker</td><td>Designer</td><td>Final interview</td><td>Lea</td><td class="n">5</td><td>Decision call</td><td>Tue 3 Nov</td></tr>
+            <tr class="out"><td>Priya Shah</td><td>Designer</td><td>Rejected</td><td>Lea</td><td class="n">0</td><td></td><td></td></tr>
+            <tr><td>Jon Kim</td><td>SDR</td><td>Final interview</td><td>Sam</td><td class="n">9</td><td>Reference check</td><td>Wed 4 Nov</td></tr>
+            <tr><td>Maya Cohen</td><td>SDR</td><td>Final interview</td><td>Sam</td><td class="n">9</td><td>Reference check</td><td>Wed 4 Nov</td></tr>
+            <tr><td>Leo Martin</td><td>SDR</td><td>Phone screen</td><td>Sam</td><td class="n">14</td><td>Schedule interview</td><td><span class="pill bad">No date</span></td></tr>
+            <tr><td>Chen Wu</td><td>Backend engineer</td><td>Technical test</td><td>Ravi</td><td class="n">12</td><td>Review test</td><td>Thu 5 Nov</td></tr>
+            <tr><td>Sara Lind</td><td>Backend engineer</td><td>Phone screen</td><td>Ravi</td><td class="n">3</td><td>Technical test</td><td>Fri 6 Nov</td></tr>
+            <tr><td>Omar Haddad</td><td>Backend engineer</td><td>Applied</td><td>Ravi</td><td class="n">21</td><td>Screen CV</td><td><span class="pill bad">No date</span></td></tr>
+            <tr><td>Eva Novak</td><td>Backend engineer</td><td>Applied</td><td>Ravi</td><td class="n">18</td><td>Screen CV</td><td><span class="pill bad">No date</span></td></tr>
+            <tr><td>Kim Park</td><td>Support lead</td><td>Phone screen</td><td>Dana</td><td class="n">6</td><td>Hiring manager call</td><td>Thu 5 Nov</td></tr>
+            <tr><td>Nora Ali</td><td>Support lead</td><td>Applied</td><td>Dana</td><td class="n">25</td><td>Screen CV</td><td><span class="pill bad">No date</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+</div>
+
+</body></html>
